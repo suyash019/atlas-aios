@@ -9,10 +9,11 @@ test('the sample workspace has no broken routes or citations', () => {
     for (const id of r.links) assert.ok(byId.get(id)?.kind === 'note')
   }
   assert.equal(new Set(tasks.map((t) => byId.get(t.source).project)).size, projects.length)
-  for (const q of prompts) {
-    assert.ok(q.question && q.answer && q.next && q.refs.length)
-    for (const id of q.refs) assert.equal(byId.get(id).kind, 'note')
-  }
+  for (const start of prompts)
+    for (let q = start; q; q = q.followUp) {
+      assert.ok(q.question && q.answer && q.next && q.refs.length)
+      for (const id of q.refs) assert.equal(byId.get(id).kind, 'note')
+    }
   for (const a of activity) {
     assert.equal(a.days.length, 84)
     assert.ok(a.days.every((n) => Number.isInteger(n) && n >= 0))
@@ -36,4 +37,12 @@ test('camera preserves focus and bounds zoom', () => {
   assert.deepEqual(c.focus(c.view(), 2, { x: 210, y: 102 }), { z: 2, x: -10, y: 0 })
   assert.equal(c.move(100, 0, 0).z, c.limit)
   assert.equal(c.move(1, 100, 100).x, 0)
+})
+
+test('the rain counterexample reproduces the cited weekly errors', () => {
+  const mean = (dry, wet) => (144 * dry + 24 * wet) / 168
+  assert.ok(Math.abs(mean(5.45, 10) - 6.1) < 1e-12)
+  assert.ok(Math.abs(mean(6.3, 7) - 6.4) < 1e-12)
+  assert.equal(records.filter((r) => r.kind === 'note').length, 80)
+  assert.ok(byId.get('weighted').text.includes('144 × 5.45'))
 })

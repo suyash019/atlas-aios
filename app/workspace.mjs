@@ -235,6 +235,297 @@ const notes = [
     ],
   ],
 ]
+// Companion study notes. Each observation belongs to a fictional project.
+notes[0].push(
+  [
+    'rain',
+    'Rain changes the ranking',
+    'Across 24 rainy hours, Lasso missed by 10 bikes per hour on average. The neural network missed by 7. Both predictions were scored on the same station totals.',
+    'slices weather',
+  ],
+  [
+    'dry',
+    'The other 144 hours',
+    'In dry weather, Lasso averaged 5.45 bikes of error per hour and the network averaged 6.30. Dry hours account for six out of every seven validation observations.',
+    'rain weighted',
+  ],
+  [
+    'weighted',
+    'Rebuilding the weekly score',
+    'Combine the slices by hour count. For Lasso, (144 × 5.45 + 24 × 10) / 168 = 6.1. For the network, (144 × 6.3 + 24 × 7) / 168 = 6.4.',
+    'comparison rain',
+  ],
+  [
+    'weather',
+    'What was known at dispatch?',
+    'Use the rain forecast available at dispatch time when choosing a model. Observed rain is useful for scoring a slice afterward, but it leaks future information into a routing rule.',
+    'lag switchtest',
+  ],
+  [
+    'switchtest',
+    'Test the weather rule',
+    'Freeze two policies before the final week. Compare always using Lasso with switching to the network when rain is forecast. Include false alarms and missed showers in the score.',
+    'split dispatch',
+  ],
+  [
+    'sample',
+    'Uncertainty in a storm',
+    'Twenty-four rainy hours could come from just two storms. Check errors across multiple storm systems before treating the difference as stable.',
+    'rain blocks',
+  ],
+  [
+    'blocks',
+    'Block bootstrap',
+    'Resample whole weather episodes together. A sample of independent hours would discard the dependence between adjacent observations in a long storm.',
+    'stability',
+  ],
+  [
+    'sparse',
+    'A feature budget',
+    'A station display can poll only six sensors. A cardinality constraint expresses that limit directly. An L1 penalty may leave more than six coefficients active.',
+    'lasso',
+  ],
+  [
+    'ridge',
+    'Correlated predictors',
+    'Temperature and apparent temperature move together. Ridge regression can share their weight, while a sparse fit may concentrate most of it on one column.',
+    'lasso stability',
+  ],
+  [
+    'elastic',
+    'Elastic net',
+    'Combine absolute and squared penalties to keep some sparsity while stabilizing groups of correlated inputs. Tune the mixing ratio inside the training period.',
+    'ridge split',
+  ],
+  [
+    'quantile',
+    'Stocking for the upper tail',
+    'If shortages are more costly than idle bikes, estimate a high conditional quantile. Check how often demand exceeds it on unseen days.',
+    'dispatch mae',
+  ],
+  [
+    'censor',
+    'Empty docks hide demand',
+    'A station that ran out of bikes at noon recorded no afternoon rentals. Treating those zeros as low demand would reinforce the shortage.',
+    'missing dispatch',
+  ],
+  [
+    'holiday',
+    'Holiday features',
+    'Encode public holidays with a calendar that was available at prediction time. Keep a separate flag for a last-minute closure announced after dispatch.',
+    'lag season',
+  ],
+  [
+    'pool',
+    'Sharing station history',
+    'New stations have few observations. Start with a neighborhood forecast and allow a station-specific adjustment to grow as local data arrives.',
+    'season ridge',
+  ],
+  [
+    'units',
+    'Units before optimization',
+    'Scaling a column changes the cost of its coefficient under a penalty. Standardize continuous predictors using training statistics and save those values for inference.',
+    'baseline elastic',
+  ],
+)
+notes[1].push(
+  [
+    'attention',
+    'Attention over image patches',
+    'Each patch contributes a key and a value. A query scores the keys, and softmax turns those scores into weights for combining values.',
+    'patches softmax',
+  ],
+  [
+    'patches',
+    'Patch count and resolution',
+    'A 224 by 224 image split into 16 by 16 blocks gives 196 tokens before any special tokens. Halving the patch width quadruples that count.',
+    'filters',
+  ],
+  [
+    'position',
+    'Why position matters',
+    'If two patches trade places, attention without positional information cannot infer their original locations from order alone. Add position features before comparing surface regions.',
+    'attention',
+  ],
+  [
+    'softmax',
+    'Stable softmax',
+    'Subtract the largest logit before exponentiation. The common factor cancels when dividing by the sum and keeps the largest exponent at zero.',
+    'loss',
+  ],
+  [
+    'loss',
+    'Cross-entropy',
+    'For a scratched part, increasing the probability assigned to the correct class from 0.2 to 0.8 lowers its negative log loss from about 1.61 to 0.22.',
+    'threshold',
+  ],
+  [
+    'chain',
+    'The chain rule in one unit',
+    'With input 2 and a positive ReLU output, an upstream gradient of 4 becomes a weight gradient of 8. Changing the sign of the preactivation can shut that path off.',
+    'relu backprop',
+  ],
+  [
+    'jacobian',
+    'Vector gradients',
+    'Reverse mode multiplies an upstream vector by a local Jacobian without materializing the full derivative matrix. This is useful when many weights feed one loss.',
+    'chain',
+  ],
+  [
+    'resnet',
+    'Identity shortcuts',
+    'For a block that returns x + F(x), the derivative includes a direct path through x. Even when the residual branch contributes little, the shortcut can carry a gradient.',
+    'jacobian',
+  ],
+  [
+    'dropout',
+    'Dropout at evaluation',
+    'Inverted dropout rescales active units during training. In evaluation mode the full layer runs without random masking, so the same photo should give repeatable logits.',
+    'overfit',
+  ],
+  [
+    'batch',
+    'Batch normalization',
+    'During training a layer tracks activation statistics. When scoring one camera frame, use the stored estimates and check that evaluation mode is enabled.',
+    'dropout',
+  ],
+  [
+    'steps',
+    'Learning rate sweep',
+    'Train identical initial weights at several step sizes. Watch for divergence early and compare validation loss after the same number of updates.',
+    'finite overfit',
+  ],
+  [
+    'imbalance',
+    'Accuracy under imbalance',
+    'Only 12 of 600 parts have visible damage. Predicting clean for every part would score 98% accuracy and miss every damaged part.',
+    'recall',
+  ],
+  [
+    'precision',
+    'Inspection precision',
+    'If 15 items are flagged and 9 are defective, precision is 60%. The other six consume inspection time even though they are sound.',
+    'threshold imbalance',
+  ],
+  [
+    'calibration',
+    'Confidence calibration',
+    'Among images scored near 0.8, check whether roughly four in five are actually defective. Calibrate on held-out examples before treating scores as probabilities.',
+    'precision loss',
+  ],
+  [
+    'cam',
+    'Separating scratches from glare',
+    'Capture the same component under two lamp positions. If the predicted scratch moves with the reflection, inspect the lighting before adding more model layers.',
+    'groups augment',
+  ],
+  [
+    'transfer',
+    'A frozen backbone',
+    'Freeze the feature extractor and train only a small classification head first. Compare with partial fine-tuning using the same component-level split.',
+    'groups steps',
+  ],
+)
+notes[2].push(
+  [
+    'timing',
+    'Time to approval',
+    'Start the timer when the mechanic opens the intake ticket. Stop it at approval. Report time spent waiting for a customer separately from time spent entering data.',
+    'trial metric',
+  ],
+  [
+    'rework',
+    'A correction counter',
+    'Count edits made after approval separately from fixes made during entry. This distinguishes avoidable rework from normal form completion.',
+    'handoff timing',
+  ],
+  [
+    'handover',
+    'Two mechanics, one ticket',
+    'A second mechanic opens an old estimate while the first changes the part count. Show the saved revision before accepting another update.',
+    'handoff dedup',
+  ],
+  [
+    'undo',
+    'Recovering from a bad match',
+    'An intake ticket may be attached to the wrong bike. Offer a way to undo prefill and preserve manual edits for review.',
+    'handoff',
+  ],
+  [
+    'shadow',
+    'Observe before changing the form',
+    'Watch one ordinary repair without prompting the mechanic. Mark every time information is copied between paper, the intake screen and the estimate.',
+    'friction',
+  ],
+  [
+    'wait',
+    'The queue behind the desk',
+    'At six arrivals per hour and an average stay of twenty minutes, a stable system holds two jobs on average. The peak queue can still exceed that figure.',
+    'timing',
+  ],
+  [
+    'scope',
+    'Pilot boundaries',
+    'The first trial covers single-bike estimates only. Test group bookings separately because several bikes can share the same phone number.',
+    'rollout undo',
+  ],
+  [
+    'cohort',
+    'Compare like with like',
+    'Separate first-time repairs from repeat service before comparing form times. A shift toward repeat jobs could make a slow form look fast.',
+    'rework metric',
+  ],
+)
+notes[3].push(
+  [
+    'watermark',
+    'Late arrivals',
+    'A sensor uploaded the 09:00 batch at 09:17. Recompute the affected window by event time and record when the correction became visible.',
+    'replay',
+  ],
+  [
+    'zone',
+    'Repeated clock hours',
+    'Store timestamps with an explicit offset. During the autumn clock change, two distinct readings can share the same local hour label.',
+    'dedup watermark',
+  ],
+  [
+    'schema',
+    'Schema changes',
+    'A firmware update renamed the temperature field. Reject unknown versions into a review queue instead of quietly filling missing columns with zeros.',
+    'missing',
+  ],
+  [
+    'scale',
+    'Median absolute deviation',
+    'For readings 10, 11, 12, 13 and 96, the median is 12 and the median absolute deviation is 1. Flag the last value for investigation.',
+    'median robust',
+  ],
+  [
+    'fresh',
+    'Freshness check',
+    'Compare the latest event time with the expected reporting interval. A flat chart and a stale connection can look identical without a freshness indicator.',
+    'missing alerts',
+  ],
+  [
+    'cooldown',
+    'Alert cooldown',
+    'After opening an incident, append new evidence to the same incident until readings return to normal. Keep the highest observed severity.',
+    'alerts',
+  ],
+  [
+    'version',
+    'Reproducible replay',
+    'Pin the parser version, input window and threshold settings. A replay of the same batch should explain whether a change came from data or code.',
+    'schema replay',
+  ],
+  [
+    'recovery',
+    'Recovery window',
+    'Require two healthy intervals to close an alert. Test the rule against an alternating sequence so a noisy sensor cannot repeatedly reopen the same issue.',
+    'cooldown',
+  ],
+)
 const skills = [
   [
     'audit',
@@ -314,6 +605,20 @@ export const prompts = [
       'We have 48 features and only eight weeks of data. Lasso gives us a compact starting point. On the validation week it missed by 6.1 bikes per hour on average, compared with 6.4 for the network.',
     next: 'Compare the two models during rainy hours before committing to a deployment.',
     refs: ['baseline', 'comparison', 'slices'],
+    followUp: {
+      question: 'Does Lasso still win when it rains?',
+      answer:
+        'No. Across 24 rainy hours, the network missed by 7 bikes per hour and Lasso missed by 10. The other 144 hours were dry, so they drove the weekly average.',
+      next: 'Keep Lasso as the default. Test the network as a rainy-day alternative before switching.',
+      refs: ['rain', 'weighted', 'sample'],
+      followUp: {
+        question: 'How do we test that without leaking future data?',
+        answer:
+          'Use the weather forecast available when the van leaves. Choosing a model using the rain we observed later would give the test an unfair advantage.',
+        next: 'Freeze the rule before week eight. Score it against Lasso on every hour, including false alarms and missed showers.',
+        refs: ['weather', 'switchtest', 'split'],
+      },
+    },
   },
   {
     question: 'How can I tell if the vision model is overfitting?',

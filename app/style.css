@@ -508,7 +508,7 @@ canvas:active {
   text-align: center;
   padding: 0 0 24px;
 }
-.dock a {
+.dock > a {
   width: min(580px, 100%);
   height: 60px;
   gap: 14px;
@@ -522,14 +522,14 @@ canvas:active {
   color: #d9e8ff;
   font-size: 15px;
 }
-.dock a:hover {
+.dock > a:hover {
   border-color: #b9daff;
 }
-.dock a > svg {
+.dock > a > svg {
   width: 21px;
   height: 21px;
 }
-.dock span {
+.dock > a span {
   display: grid;
   place-items: center;
   margin-left: auto;
@@ -739,7 +739,7 @@ dialog .label {
   .center {
     padding: 20px 0 18px;
   }
-  .dock a {
+  .dock > a {
     height: 54px;
   }
 }
@@ -839,7 +839,7 @@ dialog .label {
   .right {
     padding: 0 0 24px;
   }
-  .dock a {
+  .dock > a {
     font-size: 14px;
     gap: 9px;
     padding-left: 13px;
@@ -884,11 +884,11 @@ dialog .label {
   .mapbar {
     gap: 0;
   }
-  .dock span {
+  .dock > a span {
     width: 28px;
     height: 28px;
   }
-  .dock a {
+  .dock > a {
     font-size: 13px;
   }
 }
@@ -910,4 +910,70 @@ dialog .label {
   * {
     transition: none !important;
   }
+}
+
+.earlier {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+.follow {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: #d9ecff;
+  background: #172e49;
+  border: 1px solid #8bc4ff42;
+}
+.follow:hover {
+  background: #204264;
+}
+.follow small {
+  color: #8cd3f9;
+  margin-bottom: 3px;
+}
+.thread .bubble {
+  margin-bottom: 22px;
+}
+.thread .speaker {
+  margin-bottom: 15px;
+}
+.thread .sources {
+  margin: 16px 0;
+  padding-top: 12px;
+}
+.thread .noteLink {
+  min-height: 38px;
+}
+@media (min-width: 1001px) and (max-width: 1120px) {
+  .brand small {
+    max-width: 200px;
+  }
+}
+@media (max-width: 520px) {
+  .brand small {
+    max-width: 143px;
+    text-wrap: balance;
+  }
+}
+@media (max-width: 350px) {
+  .brand small {
+    max-width: 114px;
+  }
+}
+
+.watch {
+  color: var(--accent);
+  font-weight: 550;
+  font-size: 13px;
+}
+.watch:hover {
+  text-decoration: underline;
+}
+.questions .watch {
+  margin: 18px 14px;
 }

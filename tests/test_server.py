@@ -43,7 +43,7 @@ class TestServer(unittest.TestCase):
             thread = threading.Thread(target=http.serve_forever, daemon=True)
             thread.start()
             try:
-                for path, code in [("/", 200), ("/workspace.mjs", 200), ("/../demo.py", 404),
+                for path, code in [("/", 200), ("/workspace.mjs", 200), ("/watch.html", 200), ("/../demo.py", 404),
                                    ("/.git/config", 404), ("/api", 404), ("/?debug=1", 404),
                                    ("/%2e%2e/settings", 404), ("/bad-host", 403)]:
                     client = HTTPConnection(http.host, timeout=3)
@@ -53,6 +53,12 @@ class TestServer(unittest.TestCase):
                     self.assertEqual(reply.status, code, path)
                     if code == 200:
                         self.assertIn("connect-src 'none'", reply.getheader("Content-Security-Policy"))
+                    body = reply.read()
+                    if path == "/watch.html":
+                        self.assertIn(b"data:video/mp4;base64,", body)
+                        self.assertIn(b"data:text/vtt;base64,", body)
+                        self.assertIn(b"Scripted chat", body)
+                        self.assertNotIn(b"<script", body)
                     client.close()
             finally:
                 http.shutdown()

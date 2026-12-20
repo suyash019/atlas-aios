@@ -74,13 +74,28 @@ def exercise(page, url):
                 source.click()
                 assert page.inner_text("#modalTitle") == title
                 page.click(".close")
+        buttons.first.click()
+        for title in ("Rain changes the ranking", "What was known at dispatch?"):
+            question = page.inner_text(".follow span").splitlines()[-1]
+            page.click(".follow")
+            assert page.inner_text(".bubble") == question
+            for source in page.locator(".thread [data-note]").all():
+                name = source.inner_text()
+                source.click()
+                assert page.inner_text("#modalTitle") == name
+                page.click(".close")
+            assert page.locator(".thread [data-note]").first.inner_text() == title
+        page.click(".earlier")
+        assert "24 rainy hours" in page.inner_text(".thread")
+        page.click(".earlier")
+        assert "6.1 bikes" in page.inner_text(".thread")
         page.click('nav a[href="#home"]')
         page.wait_for_selector("canvas")
     page.click('[data-filter="skill"]')
     page.wait_for_selector(".entry")
     assert page.locator(".entry").count() == 8
     page.click('[data-filter="all"]')
-    assert page.locator(".entry").count() == 41
+    assert page.locator(".entry").count() == 88
     page.click('[data-note="comparison"].entry')
     page.click("dialog [data-task]")
     page.click("dialog [data-project]")
@@ -112,7 +127,7 @@ if __name__ == "__main__":
             browser = pw.chromium.launch()
             exercise(browser.new_page(reduced_motion="reduce"), url)
             browser.close()
-            print("Passed: both maps, 10 guided turns, all citations, tasks, reset and 18 layouts.")
+            print("Passed: both maps, 14 guided turns, all citations, tasks, reset and 18 layouts.")
         finally:
             proc.terminate()
             proc.wait(timeout=5)

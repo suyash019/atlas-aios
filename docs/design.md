@@ -15,7 +15,7 @@ In the personal system, a project sets the scope for retrieval. The local index 
 The demo takes a shorter path that can be inspected end to end.
 
 1. [The sample dataset](../app/workspace.mjs) gives every note and skill a stable ID. A question holds a response and a list of source IDs.
-2. [The interface](../app/app.mjs) resolves each citation through the same ID map that powers Workspace and the graph. The selected assistant changes the visual presentation. Both views show the same authored explanation.
+2. [The interface](../app/app.mjs) resolves each citation through the same ID map that powers Workspace and the graph. Two follow-ups let visitors challenge the weekly score and design a fair test. The selected assistant changes the visual presentation. Both views show the same authored explanation.
 3. A priority points back to its source. Marking it complete updates the task list for that browser tab. Changing views or refreshing keeps the selection during the current run.
 
 A citation in the demo is an explicit link. The visual tour does not measure retrieval quality, model accuracy or performance on real data.

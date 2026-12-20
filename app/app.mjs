@@ -82,7 +82,7 @@ function home() {
  <aside class="right"><section><div class="line"><h2>Projects &amp; Study</h2></div>${projects.map(projectButton).join('')}</section>
  <section class="skills"><div class="line"><h2>Skills</h2><button data-filter="skill">View all ${skills.length} ${icon('arrow')}</button></div>${skills.slice(0, 5).map(noteLink).join('')}</section></aside>
  </div>
- <div class="dock"><a href="#chat">${icon(state.mode)}Explore a guided conversation<span>${icon('arrow')}</span></a><small>Sample replies · No connected accounts</small></div>`
+ <div class="dock"><a href="#chat">${icon(state.mode)}Explore a guided conversation<span>${icon('arrow')}</span></a><small>Sample replies · <a class="watch" href="/watch.html">▶ Watch the 48s demo</a></small></div>`
   const box = $('#graph')
   if (matchMedia('(max-width: 720px)').matches) box.classList.add('radar')
   map = orbit({
@@ -118,13 +118,20 @@ function workspace() {
  </section></div></div>`
 }
 function chat() {
-  const q = prompts[state.question]
+  const history = []
+  let q = prompts[state.question]
+  for (let i = 0; i < state.depth && q?.followUp; i++) {
+    history.push(q)
+    q = q.followUp
+  }
   view.innerHTML = `<div class="inner"><div class="line"><h1>Guided chat</h1>${switcher()}</div>
- <div class="conversation"><section class="questions"><h2>Try a question</h2>${prompts.map((p, i) => `<button data-question="${i}" aria-pressed="${q === p}">${p.question}${icon('arrow')}</button>`).join('')}</section>
+ <div class="conversation"><section class="questions"><h2>Try a question</h2>${prompts.map((p, i) => `<button data-question="${i}" aria-pressed="${state.question === i}">${p.question}${icon('arrow')}</button>`).join('')}<a class="watch" href="/watch.html">▶ Watch the 48s demo</a></section>
  <section class="thread" aria-live="polite">
+ ${history.length ? `<button class="earlier" data-previous>‹ Previous turn · ${history.at(-1).question}</button>` : ''}
  ${q ? `<div class="bubble">${q.question}</div>` : ''}
  <div class="speaker">${icon(state.mode)}${modes[state.mode]} <small>Guided demo</small></div>
  ${q ? `<small class="label">Sample response</small><p>${q.answer}</p><p>${q.next}</p><div class="sources"><h2>Sources</h2>${q.refs.map((id) => noteLink(byId.get(id))).join('')}</div>` : `<h2>Explore the sample workspace</h2><p>Choose a question to trace a project decision back to its study notes. Open a source to see how it connects to the rest of the map.</p>`}
+ ${q?.followUp ? `<button class="follow" data-next><span><small>Ask a follow-up</small>${q.followUp.question}</span>${icon('arrow')}</button>` : ''}
  <small class="caption">Prewritten replies from synthetic notes. No live model calls.</small></section></div></div>`
 }
 function dialog(title, eyebrow, body) {
@@ -198,14 +205,23 @@ document.addEventListener('click', (e) => {
     return
   }
   if (d.mode) state.mode = d.mode
-  else if (d.question !== undefined) state.question = Number(d.question)
+  else if (d.question !== undefined) {
+    state.question = Number(d.question)
+    state.depth = 0
+  } else if (d.next !== undefined) state.depth = (state.depth || 0) + 1
+  else if (d.previous !== undefined) state.depth = Math.max(0, state.depth - 1)
   else return
   save()
   render()
   if (d.mode) view.querySelector('[data-mode][aria-pressed=true]').focus({ preventScroll: true })
   if (d.question !== undefined)
     view.querySelector('[data-question][aria-pressed=true]').focus({ preventScroll: true })
-  if (d.question !== undefined && matchMedia('(max-width:720px)').matches) $('.thread').scrollIntoView()
+  if (
+    d.next !== undefined ||
+    d.previous !== undefined ||
+    (d.question !== undefined && matchMedia('(max-width:720px)').matches)
+  )
+    $('.thread').scrollIntoView({ block: 'nearest' })
 })
 function positionView() {
   if (revealLibrary && $('.library')) $('.library').scrollIntoView()

@@ -1,5 +1,7 @@
 """Run the Atlas sample on loopback with only the packaged assets available."""
 import argparse
+import base64
+import hashlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import secrets
@@ -11,6 +13,7 @@ ASSETS = {
     "/sky.mjs": ("sky.mjs", "text/javascript"),
     "/workspace.mjs": ("workspace.mjs", "text/javascript"),
     "/style.css": ("style.css", "text/css"),
+    "/watch.html": ("watch.html", "text/html"),
     "/mark.svg": ("mark.svg", "image/svg+xml"),
 }
 
@@ -38,6 +41,10 @@ class Demo(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.headers.get_all("Host") != [self.server.host]:
             return self.send_error(403)
+        if self.path == "/favicon.ico":
+            self.send_response(204)
+            self.end_headers()
+            return
         if self.path not in self.server.assets:
             return self.send_error(404)
         mime, data = self.server.assets[self.path]
@@ -47,10 +54,16 @@ class Demo(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
-        self.send_header("Content-Security-Policy",
-                         "default-src 'none'; script-src 'self'; style-src 'self'; "
-                         "img-src 'self'; frame-ancestors 'none'; base-uri 'none'; "
-                         "form-action 'none'; connect-src 'none'")
+        policy = ("default-src 'none'; frame-ancestors 'none'; base-uri 'none'; "
+                  "form-action 'none'; connect-src 'none'; ")
+        if self.path == "/watch.html":
+            # The same portable player also works as a standalone offline file.
+            css = data.partition(b"<style>")[2].partition(b"</style>")[0]
+            digest = base64.b64encode(hashlib.sha256(css).digest()).decode()
+            policy += f"style-src 'sha256-{digest}'; media-src data:"
+        else:
+            policy += "script-src 'self'; style-src 'self'; img-src 'self'"
+        self.send_header("Content-Security-Policy", policy)
         self.end_headers()
         self.wfile.write(data)
 

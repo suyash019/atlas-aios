@@ -1,14 +1,20 @@
 # Atlas
 
-**A thinking and learning assistant** · Personal AI operating system
+**A Thinking and Learning Assistant for Suyash** · Personal AI operating system
 
 I built Atlas so I could switch assistants without losing the thread of a project. It connects the notes I study, the decisions I make and the work I still need to do.
 
-[Run the demo](#run-the-demo) · [Explore the architecture](#how-atlas-works) · [Read the engineering notes](docs/design.md) · [Verify the build](#verification)
+[Watch the 48-second walkthrough](#watch-the-walkthrough) · [Run the demo](#run-the-demo) · [Explore the architecture](#how-atlas-works) · [Read the engineering notes](docs/design.md) · [Verify the build](#verification)
 
 ![Codex · Astra showing the galaxy, sample priorities, activity and project skills](docs/astra.svg)
 
 > **Synthetic demo.** All notes, projects, tasks, skills and activity shown here are fictional. Guided Chat uses prewritten replies with working citations. The demo runs without accounts, API keys or an Obsidian vault.
+
+## Watch the walkthrough
+
+**Does the best forecast win in the rain?** Watch Atlas answer a question, open the supporting note and handle a follow-up that changes the recommendation.
+
+[Download the standalone video player](app/watch.html) using **Download raw file** on GitHub, then open the saved HTML in a browser. The video, synthetic narration, English captions and transcript are embedded. If you have the repository, open `app/watch.html` directly or select **Watch the 48s demo** on Home or in Chat.
 
 ## Why I built it
 
@@ -28,9 +34,9 @@ The launcher opens a browser on a random loopback port. If you prefer to open th
 
 ### Follow one decision in a minute
 
-1. **Home** · Switch from **Codex · Astra** to **Claude · Opus**. Rotate the map and open a bright point. Both layouts contain the same 33 notes and 8 skills.
-2. **Chat** · Choose **Why try Lasso before a neural network?** Open **Model comparison** under Sources. The fictional validation errors are 6.1 and 6.4 bikes per hour. The next question is whether that small advantage holds on rainy days.
-3. **Workspace** · From the source, select **Open project**. Read **Rainy-hour audit**, then check **Validate the bike forecast**. Return Home to see the completed priority.
+1. **Home** · Switch from **Codex · Astra** to **Claude · Opus**. Rotate the map and open a bright point. Both layouts contain the same 80 notes and 8 skills.
+2. **Chat** · Choose **Why try Lasso before a neural network?** Choose **Does Lasso still win when it rains?** Open **Rebuilding the weekly score** to see why the ranking flips. Try the second follow-up to test a weather-based rule without using future data.
+3. **Workspace** · From any bike forecast source, select **Open project**. Read **Rainy-hour audit**, then check **Validate the bike forecast**. Return Home to see the completed priority.
 
 Choose **Synthetic demo → Reset sample workspace** to start over. Stop the server with Ctrl+C. A fresh launch starts a new session.
 
@@ -63,7 +69,7 @@ The diagram describes my personal installation. This repository contains the int
 
 The personal Obsidian vault, original study materials, private history, account settings and voice recordings are excluded. All screenshots come from the synthetic demo. The activity charts illustrate a fictional twelve-week period and are independent of GitHub contributions.
 
-The [local server](demo.py) serves six named assets. It has no upload route, provider credentials or connection to a notes directory. The browser keeps task changes in session storage. [See the isolation checks](docs/design.md#isolation-and-failure-cases).
+The [local server](demo.py) serves seven named assets. It has no upload route, provider credentials or connection to a notes directory. The browser keeps task changes in session storage. [See the isolation checks](docs/design.md#isolation-and-failure-cases).
 
 ## Verification
 
