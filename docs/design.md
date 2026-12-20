@@ -20,6 +20,12 @@ The demo takes a shorter path that can be inspected end to end.
 
 A citation in the demo is an explicit link. The visual tour does not measure retrieval quality, model accuracy or performance on real data.
 
+## Testing the decision in the browser
+
+The forecast experiment uses 24 rainy hours and 144 dry hours. A correctly predicted rainy hour saves 3 bikes of absolute error compared with always using Lasso. A false alarm costs 0.85 bikes. For six missed showers, the estimated weekly benefit is 18 × 3 − 0.85 × false alarms. It changes sign between 63 and 64 false alarms.
+
+The [calculator](../app/workspace.mjs) applies each weather group’s average error to every hour in that group. The result is a sensitivity analysis. Measuring the actual benefit requires matching each dispatch forecast to the errors for that hour on a held-out week.
+
 ## Mapping the same records twice
 
 The [map renderer](../app/sky.mjs) seeds a position from the view, record type and ID. This keeps positions stable within a view when records are reordered. The galaxy samples a spiral with depth. The brain samples a volume bounded by anatomical contours. A perspective projection turns the rotated coordinates into canvas positions.
@@ -30,7 +36,7 @@ The renderer draws the decorative field separately from the interactive records.
 
 In the personal installation, MLX Whisper turns speech into text locally. The chosen assistant processes the text, and Kokoro can speak the reply using a preset voice. Fable is one of the available voices. The main hands-free path supports Astra and on-device processing. The demo uses prerecorded speech. The launcher blocks microphone and camera access through Permissions Policy.
 
-The [replay](../app/voice.mjs) reads the same seven exchanges as Guided Chat. The audio clock selects the active line and its source, even after a seek. A 30 Hz volume envelope drives the [particle mesh](../app/orb.mjs). Gaps between questions and replies show the thinking state. Opening a note pauses playback. Reduced motion keeps the mesh still while captions and status continue to update.
+The offline [replay](../app/voice.mjs) reads the same seven exchanges as Guided Chat. A separately hosted recording can provide a different transcript, cue timings, source IDs and volume envelope. The browser preview uses the dialogue from the video. The audio clock selects the active line and its source, even after a seek. A 30 Hz volume envelope drives the [particle mesh](../app/orb.mjs). Gaps between questions and replies show the thinking state. Opening a note pauses playback. Reduced motion keeps the mesh still while captions and status continue to update.
 
 The routing layer can suggest how to handle a request. Jev is an optional paid check on that suggestion. An opinion about a route does not execute a task. The demonstration makes no routing requests and has no provider integrations.
 

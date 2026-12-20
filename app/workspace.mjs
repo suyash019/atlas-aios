@@ -598,7 +598,7 @@ export const tasks = [
   { source: 'trial', title: 'Draft the pilot checklist', due: 'Tomorrow' },
   { source: 'replay', title: 'Replay a sensor outage', due: 'Friday' },
 ]
-// The film and the guided conversation use identical turns and synthetic evidence.
+// The offline replay and guided conversation share the same synthetic evidence.
 const conversation = [
   {
     question: 'Hey Atlas, let’s get back to the bike forecast. Where did we leave off?',
@@ -702,3 +702,15 @@ export const activity = [
     '5363411 3445510 4532421 2544310 4345201 2534410 5443500 2435410 5533401 2434510 4542310 4355401',
   ],
 ].map(([label, series]) => ({ label, days: series.replaceAll(' ', '').split('').map(Number) }))
+
+// Illustrative week. A correct rain call saves 3 bikes of absolute error,
+// while each false alarm adds 0.85. Use hundredths for exact comparisons.
+export function forecastScore(missed, falseAlarms) {
+  const baseline = 24 * 1000 + 144 * 545
+  const difference = falseAlarms * (630 - 545) - (24 - missed) * (1000 - 700)
+  return {
+    baseline: baseline / 16800,
+    switched: (baseline + difference) / 16800,
+    difference: difference / 100,
+  }
+}

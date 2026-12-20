@@ -1,16 +1,24 @@
 import { paintOrb } from './orb.mjs'
 import { prompts, byId } from './workspace.mjs'
-import { levels, timing, audioSrc, intro } from './narration.mjs'
+import { levels, timing, audioSrc, intro, replay } from './narration.mjs'
 
-const turns = []
-for (let q = prompts[0]; q; q = q.followUp) turns.push(q)
+function guidedLines() {
+  const lines = []
+  for (let q = prompts[0]; q; q = q.followUp) {
+    const source = q.refs[lines.length === 0 || lines.length === 8 ? 1 : 0]
+    lines.push({ text: q.question, source }, { text: q.answer, source })
+  }
+  return lines
+}
+const lines = replay ?? guidedLines()
 
 export function voiceFrame(time) {
   const cue = Math.max(0, timing.findLastIndex(([start]) => start <= time))
   const turn = Math.floor(cue / 2)
   const reply = cue % 2 === 1
   const gap = time >= timing[cue][1]
-  const phase = gap ? (reply ? 'Listening' : 'Thinking') : reply ? 'Speaking' : 'Listening'
+  const waiting = !reply && cue + 1 < timing.length
+  const phase = gap ? (waiting ? 'Thinking' : 'Listening') : reply ? 'Speaking' : 'Listening'
   return { turn, reply, phase, level: gap ? 0 : (levels[Math.floor(time * 30)] || 0) / 100 }
 }
 
@@ -38,7 +46,7 @@ export function voice(view, model, playing) {
     </div>
     <p class="vFine">Synthetic notes and voices · No microphone or live model</p>
     <details class="vTranscript"><summary>Read the conversation</summary>
-      ${turns.map(line => `<p><b>Analyst</b> ${line.question}</p><p><b>Atlas</b> ${line.answer}</p>`).join('')}
+      ${lines.map((line, i) => `<p><b>${i % 2 ? 'Atlas' : 'Analyst'}</b> ${line.text}</p>`).join('')}
     </details>
   </section>`
   const el = selector => view.querySelector(selector)
@@ -53,16 +61,18 @@ export function voice(view, model, playing) {
     cancelAnimationFrame(raf)
     const time = position()
     const { turn, reply, phase, level } = voiceFrame(time)
-    const line = turns[turn]
     const key = turn * 2 + Number(reply)
     if (key !== previous) {
       previous = key
       el('.vWho').textContent = (reply ? 'Atlas' : 'Analyst') + '   /   0' + (turn + 1)
-      el('.vWords').textContent = reply ? line.answer : line.question
-      const ref = turn === 0 || turn === 4 ? line.refs[1] : line.refs[0]
-      source.dataset.note = ref
-      source.querySelector('strong').textContent = byId.get(ref).name
-      el('.vNext').disabled = turn === turns.length - 1
+      const line = lines[key]
+      el('.vWords').textContent = line.text
+      source.hidden = !line.source
+      if (line.source) {
+        source.dataset.note = line.source
+        source.querySelector('strong').textContent = byId.get(line.source).name
+      }
+      el('.vNext').disabled = (turn + 1) * 2 >= lines.length
     }
     const label = audio.ended ? 'Complete' : audio.paused ? (time ? 'Paused' : 'Voice preview') : phase
     if (label !== lastPhase) {
@@ -87,7 +97,7 @@ export function voice(view, model, playing) {
     draw()
   }
   play.onclick = () => {
-    if (!audio.paused) return audio.pause()
+    if (!audio.paused && !audio.ended) return audio.pause()
     if (audio.ended || audio.currentTime < intro) seek(0)
     audio.play().catch(() => {
       if (stage.isConnected) el('.vFine').textContent = 'Could not play audio. Try again or read the exchange in Guided chat.'
@@ -96,7 +106,7 @@ export function voice(view, model, playing) {
   slider.oninput = () => seek(Number(slider.value))
   for (const [selector, delta] of [['.vBack', -1], ['.vNext', 1]]) {
     el(selector).onclick = () => {
-      const index = Math.max(0, Math.min(turns.length - 1, voiceFrame(position()).turn + delta))
+      const index = Math.max(0, Math.min(Math.floor((lines.length - 1) / 2), voiceFrame(position()).turn + delta))
       seek(timing[index * 2][0])
     }
   }
@@ -110,6 +120,7 @@ export function voice(view, model, playing) {
   window.addEventListener('pagehide', pause)
   audio.onplay = audio.onpause = audio.onended = audio.onseeked = draw
   audio.onloadedmetadata = () => {
+    if (!Number.isFinite(audio.duration)) return
     slider.max = audio.duration - intro
     el('.vDuration').textContent = clock(audio.duration - intro)
   }

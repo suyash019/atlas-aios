@@ -227,6 +227,18 @@ export function mapCamera(width, height, phone) {
   }
   return { view, move, resize, focus, limit }
 }
+// The portable demo can run in browsers with site storage disabled.
+let motionSetting
+function motionPreference(value) {
+  if (value) motionSetting = value
+  try {
+    if (value) sessionStorage.setItem('skyMotion', value)
+    else return sessionStorage.getItem('skyMotion')
+  } catch {
+    return motionSetting
+  }
+}
+
 export function orbit({
   box,
   canvas: cv,
@@ -258,7 +270,7 @@ export function orbit({
     tilt = 0,
     frame,
     visible = true
-  let spin = sessionStorage.getItem('skyMotion') !== 'pause' && !reduced.matches
+  let spin = motionPreference() !== 'pause' && !reduced.matches
   const camera = mapCamera(0, 0, phone)
   let previousZoom
   const bins = new Map(),
@@ -567,7 +579,7 @@ export function orbit({
   }
   motion.onclick = () => {
     spin = !spin
-    sessionStorage.setItem('skyMotion', spin ? 'play' : 'pause')
+    motionPreference(spin ? 'play' : 'pause')
     label()
   }
   function prefer() {

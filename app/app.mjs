@@ -1,12 +1,14 @@
-import { intro, audioSrc } from './narration.mjs'
+import { intro, audioSrc, levels } from './narration.mjs'
 import { voice } from './voice.mjs'
 import { orbit } from './sky.mjs'
-import { projects, records, byId, tasks, prompts, activity } from './workspace.mjs'
+import { projects, records, byId, tasks, prompts, activity, forecastScore } from './workspace.mjs'
 
 const $ = (s) => document.querySelector(s)
 const view = $('#view'),
   modal = $('dialog')
 const key = 'atlas:' + document.documentElement.dataset.run
+const duration = Math.round(intro + levels.length / 30)
+const tourTitle = `▶ Play walkthrough · ${Math.floor(duration / 60)}:${String(duration % 60).padStart(2, '0')}`
 const standalone = document.documentElement.hasAttribute('data-tour')
 const state = (!standalone && JSON.parse(sessionStorage.getItem(key) || 'null')) || {
   mode: 'codex',
@@ -90,9 +92,13 @@ function home() {
  <aside class="right"><section><div class="line"><h2>Projects &amp; Study</h2></div>${projects.map(projectButton).join('')}</section>
  <section class="skills"><div class="line"><h2>Skills</h2><button data-filter="skill">View all ${skills.length} ${icon('arrow')}</button></div>${skills.slice(0, 5).map(noteLink).join('')}</section></aside>
  </div>
- <div class="tourBar"><button class="watch" id="tour">▶ Play walkthrough</button><small>1:12 · Synthetic conversation</small></div>`
+ <div class="tourBar">
+  <button class="experiment" id="forecast">${icon('trend')}Test the forecast</button>
+  <button class="watch" id="tour">${tourTitle}</button>
+ </div>`
   $('#talk').onclick = () => openVoice()
   $('#tour').onclick = playTour
+  $('#forecast').onclick = tryForecast
   const box = $('#graph')
   if (matchMedia('(max-width: 720px)').matches) box.classList.add('radar')
   map = orbit({
@@ -151,6 +157,49 @@ function dialog(title, eyebrow, body) {
   modal.scrollTop = 0
   $('.close').focus()
 }
+function tryForecast() {
+  stopTour()
+  dialog('When should we switch models?', 'Bike demand · Synthetic experiment', `
+    <div class="experimentBody">
+      <p>The vans leave at 7 am. Use the neural net when the forecast predicts rain and Lasso otherwise. How many wrong calls can we afford?</p>
+      <label for="missed">Missed showers <span><b id="wetCount"></b> / 24 rainy hours</span></label>
+      <input id="missed" type="range" min="0" max="24" value="6">
+      <label for="alarms">False alarms <span><b id="dryCount"></b> / 144 dry hours</span></label>
+      <input id="alarms" type="range" min="0" max="144" value="12">
+      <div class="estimate" aria-live="polite" aria-atomic="true">
+        <small>Estimated error in bikes per hour · Lower is better</small>
+        <div><span>Always Lasso</span><strong id="baseline"></strong></div>
+        <div><span>Switch on forecast</span><strong id="switched"></strong></div>
+        <p id="decision"></p>
+      </div>
+      <small>Each hour uses the average error for its weather. This is a simulation using the sample week.</small>
+      <div class="experimentLinks">
+        <button data-note="switchtest">${icon('note')}Open test note</button>
+        <button id="retry">${icon('reset')}Reset</button>
+      </div>
+    </div>`)
+  const missed = $('#missed'), alarms = $('#alarms')
+  function update() {
+    const { baseline, switched, difference } = forecastScore(missed.valueAsNumber, alarms.valueAsNumber)
+    $('#wetCount').textContent = missed.value
+    $('#dryCount').textContent = alarms.value
+    // Show enough precision to see the crossover between the two rules.
+    const digits = difference !== 0 && Math.abs(difference) < 0.84 ? 4 : 2
+    $('#baseline').textContent = baseline.toFixed(digits)
+    $('#switched').textContent = switched.toFixed(digits)
+    $('#decision').textContent = difference === 0 ? 'Both rules perform equally well.' :
+      (difference < 0 ? 'Switching' : 'Lasso') + ' cuts the week’s total absolute error by ' +
+      Number(Math.abs(difference).toFixed(2)) + ' bikes.'
+  }
+  missed.oninput = alarms.oninput = update
+  $('#retry').onclick = () => {
+    missed.value = missed.defaultValue
+    alarms.value = alarms.defaultValue
+    update()
+    missed.focus()
+  }
+  update()
+}
 function showNote(r) {
   const t = tasks.find((t) => t.source === r.id)
   dialog(
@@ -183,7 +232,7 @@ function playTour() {
     window.removeEventListener('pagehide', stop)
     stopTour = () => {}
     if ($('#tour')) {
-      $('#tour').textContent = '▶ Play walkthrough'
+      $('#tour').textContent = tourTitle
       $('#tour').onclick = playTour
     }
   }
@@ -231,6 +280,11 @@ function render(audio) {
     a.setAttribute('aria-current', a.hash === '#' + (page === 'voice' ? 'chat' : page) ? 'page' : 'false')
   if (page === 'voice') map = voice(view, modes[state.mode], audio)
   else ({ home, workspace, chat })[page]()
+  if (route === 'forecast') {
+    history.replaceState(null, '', '#home')
+    $('#forecast').focus({ preventScroll: true })
+    tryForecast()
+  }
 }
 document.addEventListener('click', (e) => {
   const button = e.target.closest('button')

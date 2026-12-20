@@ -4,11 +4,13 @@
 
 Atlas is my **thinking partner and voice assistant**. It’s a personal AI operating system that connects my Obsidian notes, decisions and tasks so I can talk through an idea, challenge an assumption and pick up where I left off.
 
+**[Try Atlas in your browser](https://atlas-aios-demo.suyashpatidar19.chatgpt.site/)** · [Test the forecast](https://atlas-aios-demo.suyashpatidar19.chatgpt.site/#forecast) · [How it works](#how-atlas-works)
+
 https://github.com/user-attachments/assets/f0c9c636-d5d1-4f36-b34f-7867f8ddef25
 
-**Morning with Atlas** · 1:21 · [English captions](docs/morning-with-atlas.vtt) · [Try the offline demo](https://github.com/suyash019/atlas-aios/releases/download/demo-v1/watch.html) · [How it works](#how-atlas-works) · [Build a voice assistant](#building-a-voice-assistant-like-atlas)
+**Morning with Atlas** · 1:21 · [English captions](docs/morning-with-atlas.vtt) · [Build a voice assistant](#building-a-voice-assistant-like-atlas)
 
-The video and demo use fictional notes, scripted dialogue and synthetic voices. The demo runs offline without a microphone, API key or access to my Obsidian vault.
+The interactive preview opens in a browser with no download. Access is currently limited to the owner. The video and demo use fictional notes, scripted dialogue and synthetic voices. Neither needs a microphone, model API key or access to my Obsidian vault.
 
 ## The question that changed the experiment
 
@@ -22,17 +24,17 @@ Atlas brings up the [experiment note](app/workspace.mjs#L265-L268). We revise th
 
 ## Why I built Atlas
 
-I was already using Obsidian to give AI assistants context. Every time I started a new chat, I had to reconstruct what I’d tried, which result I trusted and what I still needed to check. Sometimes the result and the reason I’d chosen a model lived in different notes.
+I liked how Tony Stark could walk back into his workshop and pick up a conversation with JARVIS in the middle of a problem. That was the inspiration for Atlas. I wanted to say *“Can we pick up the bike forecast?”* and spend the next minute thinking about the experiment.
 
-I wanted to say *“Can we pick up the bike forecast?”* and spend the next minute thinking about the experiment. Atlas keeps the notes, decisions and open tasks together so I can switch assistants without rebuilding that context by hand.
+I was already using Obsidian to give AI assistants context. The result of an experiment might be in one note, the reason I chose a model in another, and the next test on a task list. Atlas keeps those pieces connected so I can switch assistants without rebuilding the context by hand.
 
 ## Try it yourself
 
-Open the [standalone demo](https://github.com/suyash019/atlas-aios/releases/download/demo-v1/watch.html) in a browser. It includes a separate guided version of the bike forecast conversation.
+1. **[Test the forecast](https://atlas-aios-demo.suyashpatidar19.chatgpt.site/#forecast).** Leave missed showers at six. Raise false alarms from 12 to 64 and see when Lasso takes the lead. Open the test note to check the proposed experiment.
+2. **[Talk through a decision](https://atlas-aios-demo.suyashpatidar19.chatgpt.site/).** Select **Talk with Astra** or **Talk with Opus** on Home. Open a source during the replay to pause and inspect the evidence.
+3. **[Follow the evidence](https://atlas-aios-demo.suyashpatidar19.chatgpt.site/#chat).** Choose the bike forecast in guided chat. Open **Test the weather rule** in the final reply, choose **Open project**, then check off **Validate the bike forecast** under Priorities.
 
-1. **Talk through a decision.** Select **Talk with Astra** or **Talk with Opus** on Home. Open a source during the replay to pause and inspect the evidence.
-2. **Follow the evidence.** In **Chat**, choose the bike forecast. Check which hours the comparison covers, then open **Test the weather rule** in the final reply.
-3. **Return to the project.** Choose **Open project** and check off **Validate the bike forecast** under Priorities. The change lasts for this browser session.
+For offline use, [download the original walkthrough](https://github.com/suyash019/atlas-aios/releases/download/demo-v1/watch.html) or [run the latest version locally](#run-from-source).
 
 | ChatGPT · Astra | Claude · Opus |
 | --- | --- |
@@ -64,7 +66,7 @@ The diagram shows the personal installation. The repository includes the interfa
 
 ### Building a voice assistant like Atlas
 
-I used [Fish Audio](https://fish.audio/) for the two synthetic voices in the video. The offline demo uses prerecorded [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) speech. You can try either approach with a short fictional exchange before connecting a model or a notes index.
+I used [Fish Audio](https://fish.audio/) for the two synthetic voices in the video and private browser preview. The hosted recording is separate from the source code. The offline demo uses prerecorded [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) speech. You can try either approach with a short fictional exchange before connecting a model or a notes index.
 
 Start with a question, a reply and one source note. Record the start and end of each line, then use the [audio clock](app/voice.mjs) to keep the transcript, source and [animation](app/orb.mjs) in sync when someone pauses or skips ahead. For live input, add local speech recognition with [MLX Whisper](https://github.com/ml-explore/mlx-examples/tree/main/whisper).
 
@@ -74,7 +76,7 @@ Keep API keys on the server and private notes out of hosted speech requests. Che
 
 My Obsidian vault, original study materials, private conversations, credentials and personal recordings stay private. All screenshots and video use the synthetic workspace. The activity charts illustrate a fictional twelve-week period independent of GitHub contributions.
 
-The [launcher](demo.py) serves a fixed list of files on the loopback interface. It has no upload route or connection to a notes directory. Task changes last for the current browser session. Choose **Synthetic demo → Reset sample workspace** to start over.
+The [launcher](demo.py) serves a fixed list of files on the loopback interface. It has no upload route or connection to a notes directory. The browser preview keeps changes in memory until you reload. The local launcher keeps them in the current tab for the session. Choose **Synthetic demo → Reset sample workspace** to start over.
 
 ## Run from source
 

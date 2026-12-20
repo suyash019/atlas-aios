@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { projects, records, byId, tasks, prompts, activity } from '../app/workspace.mjs'
+import { projects, records, byId, tasks, prompts, activity, forecastScore } from '../app/workspace.mjs'
 import { geometry, mapCamera } from '../app/sky.mjs'
 test('the sample workspace has no broken routes or citations', () => {
   assert.equal(records.length, byId.size)
@@ -79,4 +79,18 @@ test('the offline captions match all spoken turns and cross the minute boundary'
   for (let q = prompts[0]; q; q = q.followUp)
     expected.push('Analyst · ' + q.question, 'Atlas · ' + q.answer)
   assert.equal(spoken.join(' '), expected.join(' '))
+})
+
+test('forecast experiment counts both missed rain and false alarms', () => {
+  for (let missed = 0; missed <= 24; missed++) {
+    for (let alarms = 0; alarms <= 144; alarms++) {
+      const result = forecastScore(missed, alarms)
+      const error = missed * 10 + (24 - missed) * 7 + alarms * 6.3 + (144 - alarms) * 5.45
+      assert.equal(result.baseline, 6.1)
+      assert.ok(Math.abs(result.switched - error / 168) < 1e-10)
+      assert.ok(Math.abs(result.difference - (error - 168 * 6.1)) < 1e-10)
+    }
+  }
+  assert.equal(forecastScore(0, 144).switched, 6.4)
+  assert.equal(forecastScore(7, 60).difference, 0)
 })

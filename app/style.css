@@ -1077,3 +1077,36 @@ body[data-mode="claude"] .homeTalk svg:first-child { stroke: #ffba97 }
 .vTranscript summary { cursor: pointer; color: var(--accent); text-align: center; font-size: 13px }
 .vTranscript p { margin-top: 16px }
 .vTranscript b { margin-right: 12px; color: var(--green) }
+
+.tourBar .experiment {
+  padding: 10px 16px;
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 550;
+  background: #73e6cd0c;
+  border: 1px solid #73e6cd42;
+  border-radius: 22px;
+}
+.tourBar .experiment:hover { background: #73e6cd1a }
+.tourBar .watch { min-height: 42px }
+.experimentBody { font-variant-numeric: tabular-nums }
+.experimentBody label, .estimate div, .experimentLinks {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.experimentBody label { margin-top: 16px; font-size: 15px }
+.experimentBody label span, .experimentBody small { color: #b6c8df; font-size: 14px }
+.experimentBody input { width: 100%; margin: 0; height: 34px; accent-color: var(--green); cursor: pointer }
+.estimate { background: #050d1c70; padding: 16px; margin: 12px 0; border-radius: 14px }
+.estimate div { margin-top: 8px; align-items: baseline }
+.estimate strong { font-size: 20px; font-weight: 550 }
+.estimate p { color: var(--green); margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line); line-height: 1.4 }
+.experimentLinks { margin-top: 10px; color: var(--accent) }
+.experimentLinks button { min-height: 44px }
+@media (max-width: 720px) {
+  .tourBar { padding-top: 16px }
+  .tourBar .experiment { padding: 10px 12px }
+}
+.vSource[hidden] { display: none }
