@@ -4,13 +4,15 @@
 
 Atlas is my **thinking partner and voice assistant**. It’s a personal AI operating system that connects my Obsidian notes, decisions and tasks so I can talk through an idea, challenge an assumption and pick up where I left off.
 
+I’m sharing a demo with synthetic notes and projects so you can explore how Atlas works. I run my own version of Atlas from a separate private repository because my Obsidian vault includes personal writing and notes on proprietary projects.
+
 **[Try Atlas in your browser](https://atlas-aios-demo.suyashpatidar19.chatgpt.site/)** · [Test the forecast](https://atlas-aios-demo.suyashpatidar19.chatgpt.site/#forecast) · [How it works](#how-atlas-works)
 
 https://github.com/user-attachments/assets/f0c9c636-d5d1-4f36-b34f-7867f8ddef25
 
 **Morning with Atlas** · 1:21 · [English captions](docs/morning-with-atlas.vtt) · [Build a voice assistant](#building-a-voice-assistant-like-atlas)
 
-The interactive preview opens in a browser with no download. Access is currently limited to the owner. The video and demo use fictional notes, scripted dialogue and synthetic voices. Neither needs a microphone, model API key or access to my Obsidian vault.
+The browser preview is currently owner-only. It uses scripted dialogue and synthetic voices, with no download, microphone or model API key required.
 
 ## The question that changed the experiment
 
