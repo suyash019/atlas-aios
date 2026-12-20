@@ -1,0 +1,95 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.300
+[Astra’s galaxy rotates on Home.]
+
+00:00:03.300 --> 00:00:06.600
+[The notes form Claude’s brain.]
+
+00:00:06.680 --> 00:00:07.800
+Analyst · Hey Atlas!
+
+00:00:07.980 --> 00:00:10.820
+Atlas · Good morning, sir. What can I help
+you with today?
+
+00:00:11.040 --> 00:00:13.160
+Analyst · Can we pick up the bike forecast?
+
+00:00:13.160 --> 00:00:16.820
+I was thinking we could just switch to the
+neural net on rainy days.
+
+00:00:17.290 --> 00:00:20.750
+Atlas · I see why. It made fewer errors in
+the rain.
+
+00:00:20.750 --> 00:00:22.546
+But the vans leave at seven.
+
+00:00:22.546 --> 00:00:25.560
+How would we know it’s going to rain at
+eight?
+
+00:00:25.870 --> 00:00:27.980
+Analyst · Oh, we’d only have the forecast.
+
+00:00:27.980 --> 00:00:31.370
+So we should probably test it with what we
+knew at seven.
+
+00:00:31.690 --> 00:00:36.890
+Atlas · Exactly. And let’s compare it with
+the simpler model on those same mornings.
+
+00:00:36.890 --> 00:00:39.570
+That’ll tell us if switching is worth it.
+
+00:00:39.950 --> 00:00:42.607
+Analyst · Hang on, did we actually check
+rainy mornings,
+
+00:00:42.607 --> 00:00:44.340
+or just every hour it rained?
+
+00:00:44.800 --> 00:00:49.020
+Atlas · Your notes say 24 rainy hours
+across the whole week.
+
+00:00:49.020 --> 00:00:52.354
+The network was off by seven bikes an hour,
+
+00:00:52.354 --> 00:00:54.680
+and the simpler model by ten.
+
+00:00:54.930 --> 00:00:58.210
+Analyst · So one big storm could be doing
+most of the work here.
+
+00:00:58.530 --> 00:01:02.448
+Atlas · It could. How about we break the
+results down by storm,
+
+00:01:02.448 --> 00:01:05.440
+so we can see if that advantage holds up?
+
+00:01:05.690 --> 00:01:08.010
+Analyst · Can you pull up the note with the
+test we planned?
+
+00:01:08.460 --> 00:01:11.370
+Atlas · Here it is. “Test the weather
+rule.”
+
+00:01:11.370 --> 00:01:12.524
+Use week eight,
+
+00:01:12.524 --> 00:01:16.450
+and count the false alarms and missed
+showers too.
+
+00:01:16.890 --> 00:01:18.130
+Analyst · Thanks, Atlas.
+
+00:01:18.850 --> 00:01:21.000
+Atlas · A Thinking and Learning Assistant for Suyash
