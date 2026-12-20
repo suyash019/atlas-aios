@@ -90,6 +90,8 @@ python3 demo.py
 
 The launcher opens the demo in your browser. Use `python3 demo.py --no-browser` to print the local address instead. Stop the server with Ctrl+C. The demo uses the Python standard library and browser APIs.
 
+In the local voice replay, expand **Read the conversation** and select a timestamped line to jump to it. Pause first to inspect the linked note at your own pace.
+
 After changing the interface or narration, run `python3 bundle.py` to rebuild [the standalone HTML](app/watch.html).
 
 ### Verification

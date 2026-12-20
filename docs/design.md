@@ -52,6 +52,12 @@ Use `python3 bundle.py` after changing the interface or narration. The script pa
 
 The first 6.6 seconds of the audio are silent. **Play walkthrough** uses that interval for the two maps. The Home conversation button skips straight to the first line. Both paths use the same timeline for captions, source links and particle motion.
 
+### Navigating the transcript
+
+In the local app and standalone walkthrough, expand **Read the conversation** and select any line with a click or with Tab and Enter. Playback continues from that line if it was playing and stays paused if you were reading. The highlighted line, speaker and source all follow the audio position.
+
+The timestamps show whole seconds relative to the first spoken line. Selecting a line uses its exact start time from the [cue list](../app/narration.mjs). The player adds the map introduction only when seeking in the audio file, so a rounded timestamp never sends you back to the previous speaker.
+
 ## Isolation and failure cases
 
 The [launcher](../demo.py) reads an explicit set of bundled files before opening a local port. An absent sample module or a symbolic link stops startup. A browser request cannot select a filesystem path. The page policy disables outbound connections and the demo has no API for changing files.

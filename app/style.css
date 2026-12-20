@@ -1074,9 +1074,20 @@ body[data-mode="claude"] .homeTalk svg:first-child { stroke: #ffba97 }
   .tourBar { order: -1 }
 }
 .vTranscript { max-width: 720px; margin: auto; padding: 4px 0 30px }
-.vTranscript summary { cursor: pointer; color: var(--accent); text-align: center; font-size: 13px }
-.vTranscript p { margin-top: 16px }
-.vTranscript b { margin-right: 12px; color: var(--green) }
+.vTranscript summary { margin-bottom: 14px; cursor: pointer; color: var(--accent); text-align: center; font-size: 13px }
+.vTranscript p { margin: 4px 0 }
+.vTranscript button {
+  width: 100%;
+  align-items: baseline;
+  padding: 12px;
+  border-radius: 10px;
+  line-height: 1.55;
+}
+.vTranscript .vStamp { font-variant-numeric: tabular-nums; color: var(--muted) }
+.vTranscript b { margin-right: 6px; color: var(--green) }
+.vTranscript button:hover { background: #ffffff0a }
+.vTranscript button[aria-current] { background: #83f5dd10; box-shadow: inset 3px 0 var(--green) }
+.vTranscript button[aria-current] .vStamp { color: var(--green) }
 
 .tourBar .experiment {
   padding: 10px 16px;

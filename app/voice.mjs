@@ -46,12 +46,16 @@ export function voice(view, model, playing) {
     </div>
     <p class="vFine">Synthetic notes and voices · No microphone or live model</p>
     <details class="vTranscript"><summary>Read the conversation</summary>
-      ${lines.map((line, i) => `<p><b>${i % 2 ? 'Atlas' : 'Analyst'}</b> ${line.text}</p>`).join('')}
+      ${lines.map((line, i) => `<p><button type="button">
+        <span class="vStamp">${clock(timing[i][0])}</span>
+        <span><b>${i % 2 ? 'Atlas' : 'Analyst'}</b> ${line.text}</span>
+      </button></p>`).join('')}
     </details>
   </section>`
   const el = selector => view.querySelector(selector)
   const stage = el('.voiceStage'), canvas = el('canvas'), slider = el('input')
   const play = el('.vPlay'), mute = el('.vMute'), source = el('.vSource')
+  const transcript = view.querySelectorAll('.vTranscript button')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const audio = playing || new Audio(audioSrc)
   const position = () => Math.max(0, audio.currentTime - intro)
@@ -63,6 +67,8 @@ export function voice(view, model, playing) {
     const { turn, reply, phase, level } = voiceFrame(time)
     const key = turn * 2 + Number(reply)
     if (key !== previous) {
+      transcript[previous]?.removeAttribute('aria-current')
+      transcript[key].setAttribute('aria-current', 'true')
       previous = key
       el('.vWho').textContent = (reply ? 'Atlas' : 'Analyst') + '   /   0' + (turn + 1)
       const line = lines[key]
@@ -104,6 +110,9 @@ export function voice(view, model, playing) {
     })
   }
   slider.oninput = () => seek(Number(slider.value))
+  transcript.forEach((button, i) => {
+    button.onclick = () => seek(timing[i][0])
+  })
   for (const [selector, delta] of [['.vBack', -1], ['.vNext', 1]]) {
     el(selector).onclick = () => {
       const index = Math.max(0, Math.min(Math.floor((lines.length - 1) / 2), voiceFrame(position()).turn + delta))

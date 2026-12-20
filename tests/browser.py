@@ -152,6 +152,20 @@ def exercise(page, url):
     page.wait_for_selector('[data-phase="Paused"]')
     assert page.inner_text("#modalTitle") == "Model comparison"
     page.click(".close")
+    page.click(".vTranscript summary")
+    lines = page.locator(".vTranscript button")
+    current = page.locator(".vTranscript [aria-current=true]")
+    expect(lines).to_have_count(14)
+    expect(current).to_contain_text("0:04")
+    lines.nth(6).press("Enter")
+    expect(current).to_contain_text("0:28")
+    expect(page.locator(".vWords")).to_have_text("So why don’t we just switch to the network whenever it rains?")
+    expect(page.locator(".vSource strong")).to_have_text("What was known at dispatch?")
+    expect(page.locator(".voiceStage")).to_have_attribute("data-phase", "Paused")
+    lines.last.click()
+    expect(current).to_contain_text("0:58")
+    expect(page.locator(".vWho")).to_contain_text("Atlas")
+    expect(page.locator(".vSource strong")).to_have_text("Test the weather rule")
     for width in (320, 390, 740, 1001, 1280, 1440):
         page.set_viewport_size({"width":width, "height":850})
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
@@ -194,6 +208,11 @@ def exercise(page, url):
     page.click("#tour")
     page.wait_for_selector('[data-mode="claude"][aria-pressed=true]', timeout=7500)
     page.wait_for_selector('[data-phase="Listening"]', timeout=7500)
+    page.click(".vTranscript summary")
+    lines.nth(3).click()
+    expect(current).to_contain_text("0:13")
+    expect(page.locator(".voiceStage")).to_have_attribute("data-phase", "Speaking")
+    expect(page.locator(".vSource strong")).to_have_text("Rain changes the ranking")
     page.click(".vPlay")
     page.wait_for_selector('[data-phase="Paused"]')
     assert not errors, errors

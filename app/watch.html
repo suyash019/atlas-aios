@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Atlas · Synthetic workspace</title>
     <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MiA0MiI+CjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIxIDIxKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYWRjZGZmIj48ZWxsaXBzZSByeD0iMjAiIHJ5PSI3LjUiIHRyYW5zZm9ybT0icm90YXRlKC0zNikiIHN0cm9rZS13aWR0aD0iMS41Ii8+PGNpcmNsZSByPSIxNCIgc3Ryb2tlLWRhc2hhcnJheT0iNDggNiAyMiAxMiIgc3Ryb2tlLXdpZHRoPSIxLjM1Ii8+PC9nPgo8cGF0aCBkPSJNMjEgN2MxLjcgMTEgMi44IDEyLjMgMTMgMTQtMTAuMiAxLjctMTEuMyAzLTEzIDE0LTEuNi0xMS0yLjgtMTIuMy0xMy0xNEMxOC4yIDE5LjMgMTkuNCAxOCAyMSA3WiIgZmlsbD0iI2VmZjhmZiIvPjxjaXJjbGUgY3g9IjM0LjUiIGN5PSIxMCIgcj0iMi4zNSIgZmlsbD0iI2M2ZDlmZiIvPjwvc3ZnPgo=" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1UKAFoSo9LUhP4okvaHb4srnHliLed6MLBWhtNF+j3Y='; style-src 'sha256-e4MoY+UylMd/UIuVJLEkELXbwoKqR9E3B7IPaDVl7V4='; img-src data:; media-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3sHlyqaoOasbcMhmgMsQDv/GmHrcNDDEJXNGUpbDg/s='; style-src 'sha256-ejescRzI8UW6PtLIL/v9dkUc3BfLRJc5meLJ7Yfumsk='; img-src data:; media-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <style>* {
   box-sizing: border-box;
 }
@@ -1082,9 +1082,20 @@ body[data-mode="claude"] .homeTalk svg:first-child { stroke: #ffba97 }
   .tourBar { order: -1 }
 }
 .vTranscript { max-width: 720px; margin: auto; padding: 4px 0 30px }
-.vTranscript summary { cursor: pointer; color: var(--accent); text-align: center; font-size: 13px }
-.vTranscript p { margin-top: 16px }
-.vTranscript b { margin-right: 12px; color: var(--green) }
+.vTranscript summary { margin-bottom: 14px; cursor: pointer; color: var(--accent); text-align: center; font-size: 13px }
+.vTranscript p { margin: 4px 0 }
+.vTranscript button {
+  width: 100%;
+  align-items: baseline;
+  padding: 12px;
+  border-radius: 10px;
+  line-height: 1.55;
+}
+.vTranscript .vStamp { font-variant-numeric: tabular-nums; color: var(--muted) }
+.vTranscript b { margin-right: 6px; color: var(--green) }
+.vTranscript button:hover { background: #ffffff0a }
+.vTranscript button[aria-current] { background: #83f5dd10; box-shadow: inset 3px 0 var(--green) }
+.vTranscript button[aria-current] .vStamp { color: var(--green) }
 
 .tourBar .experiment {
   padding: 10px 16px;
@@ -2644,12 +2655,16 @@ function voice(view, model, playing) {
     </div>
     <p class="vFine">Synthetic notes and voices · No microphone or live model</p>
     <details class="vTranscript"><summary>Read the conversation</summary>
-      ${lines.map((line, i) => `<p><b>${i % 2 ? 'Atlas' : 'Analyst'}</b> ${line.text}</p>`).join('')}
+      ${lines.map((line, i) => `<p><button type="button">
+        <span class="vStamp">${clock(timing[i][0])}</span>
+        <span><b>${i % 2 ? 'Atlas' : 'Analyst'}</b> ${line.text}</span>
+      </button></p>`).join('')}
     </details>
   </section>`
   const el = selector => view.querySelector(selector)
   const stage = el('.voiceStage'), canvas = el('canvas'), slider = el('input')
   const play = el('.vPlay'), mute = el('.vMute'), source = el('.vSource')
+  const transcript = view.querySelectorAll('.vTranscript button')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const audio = playing || new Audio(audioSrc)
   const position = () => Math.max(0, audio.currentTime - intro)
@@ -2661,6 +2676,8 @@ function voice(view, model, playing) {
     const { turn, reply, phase, level } = voiceFrame(time)
     const key = turn * 2 + Number(reply)
     if (key !== previous) {
+      transcript[previous]?.removeAttribute('aria-current')
+      transcript[key].setAttribute('aria-current', 'true')
       previous = key
       el('.vWho').textContent = (reply ? 'Atlas' : 'Analyst') + '   /   0' + (turn + 1)
       const line = lines[key]
@@ -2702,6 +2719,9 @@ function voice(view, model, playing) {
     })
   }
   slider.oninput = () => seek(Number(slider.value))
+  transcript.forEach((button, i) => {
+    button.onclick = () => seek(timing[i][0])
+  })
   for (const [selector, delta] of [['.vBack', -1], ['.vNext', 1]]) {
     el(selector).onclick = () => {
       const index = Math.max(0, Math.min(Math.floor((lines.length - 1) / 2), voiceFrame(position()).turn + delta))
