@@ -11,7 +11,7 @@ test('the sample workspace has no broken routes or citations', () => {
   assert.equal(new Set(tasks.map((t) => byId.get(t.source).project)).size, projects.length)
   for (const start of prompts)
     for (let q = start; q; q = q.followUp) {
-      assert.ok(q.question && q.answer && q.next && q.refs.length)
+      assert.ok(q.question && q.answer && q.refs.length >= 2 && (start === prompts[0] || q.next))
       for (const id of q.refs) assert.equal(byId.get(id).kind, 'note')
     }
   for (const a of activity) {
@@ -45,4 +45,15 @@ test('the rain counterexample reproduces the cited weekly errors', () => {
   assert.ok(Math.abs(mean(6.3, 7) - 6.4) < 1e-12)
   assert.equal(records.filter((r) => r.kind === 'note').length, 80)
   assert.ok(byId.get('weighted').text.includes('144 × 5.45'))
+})
+
+test('the conversation follows the decision through to the week eight test', () => {
+  const turns = []
+  for (let q = prompts[0]; q; q = q.followUp) turns.push(q)
+  assert.deepEqual(
+    turns.map((q) => q.refs[0]),
+    ['slices', 'rain', 'sample', 'weather', 'lag', 'switchtest'],
+  )
+  assert.match(turns[2].answer, /separate score/)
+  assert.match(turns.at(-1).answer, /week eight/)
 })

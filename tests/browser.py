@@ -61,7 +61,7 @@ def exercise(page, url):
         page.keyboard.press("Escape")
         page.click('nav a[href="#chat"]')
         buttons = page.locator("[data-question]")
-        assert buttons.count() == 5
+        assert buttons.count() == 6
         for button in buttons.all():
             question = button.inner_text()
             button.click()
@@ -75,6 +75,23 @@ def exercise(page, url):
                 assert page.inner_text("#modalTitle") == title
                 page.click(".close")
         buttons.first.click()
+        for title in ("Rain changes the ranking", "Uncertainty in a storm",
+                      "What was known at dispatch?", "Lag features", "Test the weather rule"):
+            question = page.text_content(".follow span").replace("Continue the conversation", "").strip()
+            page.click(".follow")
+            assert page.inner_text(".bubble") == question
+            assert page.locator(".thread [data-note]").first.inner_text() == title
+            for source in page.locator(".thread [data-note]").all():
+                name = source.inner_text()
+                source.click()
+                assert page.inner_text("#modalTitle") == name
+                page.click(".close")
+        assert "week eight" in page.inner_text(".thread")
+        assert page.locator(".follow").count() == 0
+        for _ in range(5):
+            page.click(".earlier")
+        assert "wet morning commute" in page.inner_text(".thread")
+        buttons.nth(1).click()
         for title in ("Rain changes the ranking", "What was known at dispatch?"):
             question = page.inner_text(".follow span").splitlines()[-1]
             page.click(".follow")
@@ -127,7 +144,7 @@ if __name__ == "__main__":
             browser = pw.chromium.launch()
             exercise(browser.new_page(reduced_motion="reduce"), url)
             browser.close()
-            print("Passed: both maps, 14 guided turns, all citations, tasks, reset and 18 layouts.")
+            print("Passed: both maps, 26 guided turns, all citations, tasks, reset and 18 layouts.")
         finally:
             proc.terminate()
             proc.wait(timeout=5)

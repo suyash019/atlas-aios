@@ -270,7 +270,7 @@ notes[0].push(
   [
     'sample',
     'Uncertainty in a storm',
-    'Twenty-four rainy hours could come from just two storms. Check errors across multiple storm systems before treating the difference as stable.',
+    'The 24 rainy hours include all times of day. Morning errors have not been scored separately. These observations could come from just two storms. Check errors across multiple storm systems before treating the difference as stable.',
     'rain blocks',
   ],
   [
@@ -598,7 +598,43 @@ export const tasks = [
   { source: 'trial', title: 'Draft the pilot checklist', due: 'Tomorrow' },
   { source: 'replay', title: 'Replay a sensor outage', due: 'Friday' },
 ]
+// The film and the guided conversation use identical turns and synthetic evidence.
+const conversation = [
+  {
+    question: 'Atlas, Lasso beat the neural network. I’m cutting the network from the pilot.',
+    answer: 'Hang on. In your notes, you flagged the wet morning commute. Did you check those hours?',
+    refs: ['slices', 'comparison'],
+  },
+  {
+    question: 'No. I just compared the weekly averages. What did I miss?',
+    answer:
+      'The ranking flips in the rain. Lasso missed by ten bikes an hour. The network missed by seven.',
+    refs: ['rain', 'weighted'],
+  },
+  {
+    question: 'Wait. Is that rainy mornings, or every hour it rained?',
+    answer: 'Every rainy hour. Twenty-four in total. We don’t have a separate score for mornings yet.',
+    refs: ['sample', 'rain'],
+  },
+  {
+    question: 'Okay, let’s switch to the network whenever it rains.',
+    answer: 'The van leaves at seven. How do you know at seven if it’ll rain at eight?',
+    refs: ['weather', 'lag'],
+  },
+  {
+    question: 'Oh. I used the actual weather. That’s cheating.',
+    answer: 'Right. What could the driver have seen before leaving?',
+    refs: ['lag', 'weather'],
+  },
+  {
+    question: 'The seven o’clock forecast. So we test the switch with that, even when it’s wrong.',
+    answer:
+      'Exactly. Keep Lasso as the baseline. Test both rules on week eight, and score the morning commute separately.',
+    refs: ['switchtest', 'split'],
+  },
+].reduceRight((followUp, turn) => ({ ...turn, followUp }), null)
 export const prompts = [
+  conversation,
   {
     question: 'Why try Lasso before a neural network?',
     answer:

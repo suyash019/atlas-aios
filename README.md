@@ -4,7 +4,7 @@
 
 I built Atlas so I could switch assistants without losing the thread of a project. It connects the notes I study, the decisions I make and the work I still need to do.
 
-[Watch the 48-second walkthrough](#watch-the-walkthrough) · [Run the demo](#run-the-demo) · [Explore the architecture](#how-atlas-works) · [Read the engineering notes](docs/design.md) · [Verify the build](#verification)
+[Watch the 56-second conversation](#watch-the-walkthrough) · [Run the demo](#run-the-demo) · [Explore the architecture](#how-atlas-works) · [Read the engineering notes](docs/design.md) · [Verify the build](#verification)
 
 ![Codex · Astra showing the galaxy, sample priorities, activity and project skills](docs/astra.svg)
 
@@ -12,9 +12,13 @@ I built Atlas so I could switch assistants without losing the thread of a projec
 
 ## Watch the walkthrough
 
-**Does the best forecast win in the rain?** Watch Atlas answer a question, open the supporting note and handle a follow-up that changes the recommendation.
+**“Atlas, Lasso beat the neural network. I’m cutting the network from the pilot.”**
 
-[Download the standalone video player](app/watch.html) using **Download raw file** on GitHub, then open the saved HTML in a browser. The video, synthetic narration, English captions and transcript are embedded. If you have the repository, open `app/watch.html` directly or select **Watch the 48s demo** on Home or in Chat.
+Atlas brings up a forgotten note about rainy commutes. The analyst catches a gap in the evidence. Then Atlas spots a problem with the proposed fix. In six exchanges they turn a deployment decision into a test they can run.
+
+This scripted video illustrates the conversation with two synthetic voices, Heart as the analyst and Fable as Atlas. You can step through the same dialogue in Chat and check the sources yourself.
+
+[Download the standalone video player](app/watch.html) using **Download raw file** on GitHub, then open the saved HTML in a browser. The file includes the video, English captions and a transcript. If you have the repository, open `app/watch.html` directly or select **Watch the 56s conversation** on Home or in Chat.
 
 ## Why I built it
 
@@ -35,7 +39,7 @@ The launcher opens a browser on a random loopback port. If you prefer to open th
 ### Follow one decision in a minute
 
 1. **Home** · Switch from **Codex · Astra** to **Claude · Opus**. Rotate the map and open a bright point. Both layouts contain the same 80 notes and 8 skills.
-2. **Chat** · Choose **Why try Lasso before a neural network?** Choose **Does Lasso still win when it rains?** Open **Rebuilding the weekly score** to see why the ranking flips. Try the second follow-up to test a weather-based rule without using future data.
+2. **Chat** · Choose the first prompt about cutting the neural network. Follow **Continue the conversation** and open the two sources for each reply. In the third exchange, check which hours the data covers.
 3. **Workspace** · From any bike forecast source, select **Open project**. Read **Rainy-hour audit**, then check **Validate the bike forecast**. Return Home to see the completed priority.
 
 Choose **Synthetic demo → Reset sample workspace** to start over. Stop the server with Ctrl+C. A fresh launch starts a new session.
