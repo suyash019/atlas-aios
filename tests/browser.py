@@ -1,0 +1,118 @@
+"""Exercise the actual launcher in a fresh home. Requires Playwright and Chromium."""
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def point_on_map(page):
+    # Locate a selectable point by its rendered color, independent of coordinates.
+    return page.locator("canvas").evaluate("""canvas => {
+      const ctx = canvas.getContext('2d')
+      const {width:w, height:h} = canvas
+      const pixels = ctx.getImageData(0,0,w,h).data
+      const spots=[]; for(let y=10;y<h-10;y++) for(let x=10;x<w-10;x++){
+        const i = (y*w+x)*4
+        if(pixels[i+3]>215 && pixels[i+1]>215 && pixels[i+1]-pixels[i]>54 && pixels[i+2]>180)
+          spots.push({x:x*canvas.clientWidth/w, y:y*canvas.clientHeight/h})
+      }
+      return spots;
+    }""")
+
+
+def exercise(page, url):
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
+
+    def intercept(route):
+        if route.request.url.startswith(url):
+            route.continue_()
+        else:
+            errors.append(route.request.url)
+            route.abort()
+
+    page.route("**/*", intercept)
+    page.set_default_timeout(4000)
+    page.goto(url)
+    page.wait_for_selector("canvas")
+    assert page.locator(".heat i").count() == 168
+    for mode in ("codex", "claude"):
+        page.click(f'[data-mode="{mode}"]')
+        page.click("#plus")
+        page.click("#reset")
+        page.wait_for_timeout(120)
+        pos = point_on_map(page)
+        assert pos, "Missing map points"
+        for pt in pos:
+            page.locator("canvas").hover(position=pt)
+            if page.locator(".orbitTip").is_visible():
+                page.mouse.down()
+                page.mouse.up()
+                break
+        else:
+            raise AssertionError("Map points did not highlight")
+        page.wait_for_selector("dialog[open]")
+        page.keyboard.press("Escape")
+        page.click('nav a[href="#chat"]')
+        buttons = page.locator("[data-question]")
+        assert buttons.count() == 5
+        for button in buttons.all():
+            question = button.inner_text()
+            button.click()
+            assert page.inner_text(".bubble") == question
+            assert "Sample response" in page.text_content(".thread")
+            sources = page.locator(".thread [data-note]")
+            assert sources.count() >= 2
+            for source in sources.all():
+                title = source.inner_text()
+                source.click()
+                assert page.inner_text("#modalTitle") == title
+                page.click(".close")
+        page.click('nav a[href="#home"]')
+        page.wait_for_selector("canvas")
+    page.click('[data-filter="skill"]')
+    page.wait_for_selector(".entry")
+    assert page.locator(".entry").count() == 8
+    page.click('[data-filter="all"]')
+    assert page.locator(".entry").count() == 41
+    page.click('[data-note="comparison"].entry')
+    page.click("dialog [data-task]")
+    page.click("dialog [data-project]")
+    assert page.inner_text(".library h2").startswith("Bike demand")
+    page.reload()
+    page.click('nav a[href="#home"]')
+    page.wait_for_selector("canvas")
+    assert page.inner_text(".left .line small") == "1 / 4 done"
+    page.click("#about")
+    page.click("#restart")
+    page.wait_for_selector('[data-mode="codex"][aria-pressed=true]')
+    assert page.inner_text(".left .line small") == "0 / 4 done"
+    for width in (320, 390, 740, 1001, 1280, 1440):
+        page.set_viewport_size({"width": width, "height": 850})
+        for tab in ("workspace", "chat", "home"):
+            page.click(f'nav a[href="#{tab}"]')
+            page.wait_for_selector(f'body[data-page="{tab}"]')
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (tab, width)
+    assert not errors, errors
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
+        proc = subprocess.Popen([sys.executable, "-I", "-B", str(ROOT / "demo.py"), "--no-browser"],
+                                cwd=temp, env={"HOME": temp, "PATH": os.defpath},
+                                stdout=subprocess.PIPE, text=True)
+        try:
+            url = proc.stdout.readline().strip().split()[-1]
+            browser = pw.chromium.launch()
+            exercise(browser.new_page(reduced_motion="reduce"), url)
+            browser.close()
+            print("Passed: both maps, 10 guided turns, all citations, tasks, reset and 18 layouts.")
+        finally:
+            proc.terminate()
+            proc.wait(timeout=5)

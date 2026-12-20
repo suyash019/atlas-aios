@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-run="RUN_ID">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Atlas · Synthetic workspace</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <a href="#home" class="brand"
+        ><img src="/mark.svg" width="38" height="38" alt="" /><span
+          >Atlas<small>A Thinking and Learning Assistant</small></span
+        ></a
+      >
+      <nav aria-label="Main">
+        <a href="#home">Home</a><a href="#workspace">Workspace</a><a href="#chat">Chat</a>
+      </nav>
+      <button id="about">Synthetic demo</button>
+    </header>
+    <main id="view">
+      <p>
+        Loading sample workspace. If this message stays here, run python3 demo.py from the repository.
+      </p>
+    </main>
+    <dialog aria-labelledby="modalTitle">
+      <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+      <div id="preview"></div>
+    </dialog>
+  </body>
+</html>
