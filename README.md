@@ -12,7 +12,7 @@ https://github.com/user-attachments/assets/f0c9c636-d5d1-4f36-b34f-7867f8ddef25
 
 **Morning with Atlas** · 1:21 · [English captions](docs/morning-with-atlas.vtt) · [Build a voice assistant](#building-a-voice-assistant-like-atlas)
 
-The browser preview is currently owner-only. It uses scripted dialogue and synthetic voices, with no download, microphone or model API key required.
+You can explore the workspace and replay the conversation in your browser without a download, microphone or API key.
 
 ## The question that changed the experiment
 
@@ -68,7 +68,7 @@ The diagram shows the personal installation. The repository includes the interfa
 
 ### Building a voice assistant like Atlas
 
-I used [Fish Audio](https://fish.audio/) for the two synthetic voices in the video and private browser preview. The hosted recording is separate from the source code. The offline demo uses prerecorded [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) speech. You can try either approach with a short fictional exchange before connecting a model or a notes index.
+You can try [Fish Audio](https://fish.audio/) or run [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) locally, as I did for the offline demo. The hosted recording is separate from the source code.
 
 Start with a question, a reply and one source note. Record the start and end of each line, then use the [audio clock](app/voice.mjs) to keep the transcript, source and [animation](app/orb.mjs) in sync when someone pauses or skips ahead. For live input, add local speech recognition with [MLX Whisper](https://github.com/ml-explore/mlx-examples/tree/main/whisper).
 
@@ -110,3 +110,5 @@ python3 -B tests/browser.py
 ```
 
 The browser suite uses a temporary home directory, rejects external requests and checks both maps, guided conversations, citations, task state and voice playback across six screen widths.
+
+<sub>Atlas is a personal, non-commercial project. The video and interactive browser demo use prerecorded AI voices generated with [Fish Audio](https://fish.audio/). The conversations are scripted and all workspace data is synthetic.</sub>
