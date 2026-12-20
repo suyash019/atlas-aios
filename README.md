@@ -4,7 +4,7 @@
 
 I built Atlas so I could switch assistants without losing the thread of a project. It connects the notes I study, the decisions I make and the work I still need to do.
 
-[Watch the 56-second conversation](#watch-the-walkthrough) · [Run the demo](#run-the-demo) · [Explore the architecture](#how-atlas-works) · [Read the engineering notes](docs/design.md) · [Verify the build](#verification)
+[Watch the 78-second walkthrough](#watch-the-walkthrough) · [Run the demo](#run-the-demo) · [Explore the architecture](#how-atlas-works) · [Read the engineering notes](docs/design.md) · [Verify the build](#verification)
 
 ![Codex · Astra showing the galaxy, sample priorities, activity and project skills](docs/astra.svg)
 
@@ -12,13 +12,13 @@ I built Atlas so I could switch assistants without losing the thread of a projec
 
 ## Watch the walkthrough
 
-**“Atlas, Lasso beat the neural network. I’m cutting the network from the pilot.”**
+**“Hey Atlas, let’s pick up the bike demand project. Where did we leave off?”**
 
-Atlas brings up a forgotten note about rainy commutes. The analyst catches a gap in the evidence. Then Atlas spots a problem with the proposed fix. In six exchanges they turn a deployment decision into a test they can run.
+Start on Home and watch the same notes take shape in Astra’s galaxy and Claude’s brain. Open Bike demand and follow a model comparison from a weekly average to a question about rainy commutes. The conversation ends back in Workspace with a test to run.
 
-This scripted video illustrates the conversation with two synthetic voices, Heart as the analyst and Fable as Atlas. You can step through the same dialogue in Chat and check the sources yourself.
+The video combines real captures of the demo with illustrated close-ups of a scripted exchange. Michael voices the analyst and Fable voices Atlas. Both are synthetic. You can step through the same dialogue in Chat and check the sources yourself.
 
-[Download the standalone video player](app/watch.html) using **Download raw file** on GitHub, then open the saved HTML in a browser. The file includes the video, English captions and a transcript. If you have the repository, open `app/watch.html` directly or select **Watch the 56s conversation** on Home or in Chat.
+[Download the standalone video player](app/watch.html) using **Download raw file** on GitHub, then open the saved HTML in a browser. The file includes the video, English captions and a transcript. If you have the repository, open `app/watch.html` directly or select **Watch the walkthrough** on Home or in Chat.
 
 ## Why I built it
 
@@ -39,8 +39,8 @@ The launcher opens a browser on a random loopback port. If you prefer to open th
 ### Follow one decision in a minute
 
 1. **Home** · Switch from **Codex · Astra** to **Claude · Opus**. Rotate the map and open a bright point. Both layouts contain the same 80 notes and 8 skills.
-2. **Chat** · Choose the first prompt about cutting the neural network. Follow **Continue the conversation** and open the two sources for each reply. In the third exchange, check which hours the data covers.
-3. **Workspace** · From any bike forecast source, select **Open project**. Read **Rainy-hour audit**, then check **Validate the bike forecast**. Return Home to see the completed priority.
+2. **Chat** · Choose the first prompt about picking up the bike demand project. Follow **Continue the conversation** and open the two sources for each reply. In the third exchange, check which hours the data covers.
+3. **Workspace** · In the final reply, read **Test the weather rule** and select **Open project**. Find **Validate the bike forecast** under Priorities. Check it off and return Home to see the updated status.
 
 Choose **Synthetic demo → Reset sample workspace** to start over. Stop the server with Ctrl+C. A fresh launch starts a new session.
 
@@ -52,7 +52,7 @@ Teal circles open notes. Violet diamonds open reusable skills. The surrounding p
 
 | From a question to its sources | From a source to a project |
 | --- | --- |
-| [![Guided Chat with a model comparison and three links to notes](docs/chat.svg)](docs/chat.svg) | [![Bike demand workspace with priorities and linked study notes](docs/workspace.svg)](docs/workspace.svg) |
+| [![Guided Chat recalling the project decision and linking to two notes](docs/chat.svg)](docs/chat.svg) | [![Bike demand workspace with priorities and linked study notes](docs/workspace.svg)](docs/workspace.svg) |
 | Try a worked backpropagation example, diagnose overfitting or plan a small product pilot. | Inspect the evidence, follow related concepts and update a task. |
 
 ## How Atlas works

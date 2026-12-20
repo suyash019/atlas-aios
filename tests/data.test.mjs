@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { projects, records, byId, tasks, prompts, activity } from '../app/workspace.mjs'
@@ -52,8 +53,33 @@ test('the conversation follows the decision through to the week eight test', () 
   for (let q = prompts[0]; q; q = q.followUp) turns.push(q)
   assert.deepEqual(
     turns.map((q) => q.refs[0]),
-    ['slices', 'rain', 'sample', 'weather', 'lag', 'switchtest'],
+    ['slices', 'rain', 'sample', 'weather', 'lag', 'switchtest', 'switchtest'],
   )
+  assert.match(turns[0].question, /Where did we leave off/)
+  assert.match(turns.at(-1).answer, /validate the bike forecast/)
   assert.match(turns[2].answer, /separate score/)
-  assert.match(turns.at(-1).answer, /week eight/)
+  assert.match(turns.at(-2).answer, /week eight/)
+})
+
+test('the offline captions match all spoken turns and cross the minute boundary', () => {
+  const page = readFileSync(new URL('../app/watch.html', import.meta.url), 'utf8')
+  const track = page.match(/data:text\/vtt;base64,([^"]+)/)
+  assert.ok(track, 'missing captions')
+  const vtt = Buffer.from(track[1], 'base64').toString('utf8')
+  const seconds = (stamp) => stamp.split(':').reduce((total, part) => total * 60 + Number(part), 0)
+  const spoken = []
+  let previousEnd = 0
+  for (const block of vtt.trim().split(/\n\n/).slice(1)) {
+    const [range, ...lines] = block.split('\n')
+    const [start, end] = range.split(' --> ').map(seconds)
+    assert.ok(start >= previousEnd && start < end, range)
+    previousEnd = end
+    const text = lines.join(' ')
+    if (!text.startsWith('[')) spoken.push(text)
+  }
+  assert.ok(previousEnd > 60)
+  const expected = []
+  for (let q = prompts[0]; q; q = q.followUp)
+    expected.push('Analyst · ' + q.question, 'Atlas · ' + q.answer)
+  assert.equal(spoken.join(' '), expected.join(' '))
 })

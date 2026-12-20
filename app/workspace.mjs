@@ -601,14 +601,15 @@ export const tasks = [
 // The film and the guided conversation use identical turns and synthetic evidence.
 const conversation = [
   {
-    question: 'Atlas, Lasso beat the neural network. I’m cutting the network from the pilot.',
-    answer: 'Hang on. In your notes, you flagged the wet morning commute. Did you check those hours?',
+    question: 'Hey Atlas, let’s pick up the bike demand project. Where did we leave off?',
+    answer:
+      'Lasso won the weekly comparison. You were going to drop the neural network, but you left one question open.',
     refs: ['slices', 'comparison'],
   },
   {
-    question: 'No. I just compared the weekly averages. What did I miss?',
+    question: 'The wet morning commute. Does Lasso still win when it rains?',
     answer:
-      'The ranking flips in the rain. Lasso missed by ten bikes an hour. The network missed by seven.',
+      'Actually, the ranking flips. In the rain, Lasso missed by ten bikes an hour. The network missed by seven.',
     refs: ['rain', 'weighted'],
   },
   {
@@ -631,6 +632,11 @@ const conversation = [
     answer:
       'Exactly. Keep Lasso as the baseline. Test both rules on week eight, and score the morning commute separately.',
     refs: ['switchtest', 'split'],
+  },
+  {
+    question: 'Okay. Which note do I need for that?',
+    answer: 'Open “Test the weather rule.” Your next step is to validate the bike forecast.',
+    refs: ['switchtest', 'comparison'],
   },
 ].reduceRight((followUp, turn) => ({ ...turn, followUp }), null)
 export const prompts = [

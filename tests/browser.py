@@ -76,7 +76,7 @@ def exercise(page, url):
                 page.click(".close")
         buttons.first.click()
         for title in ("Rain changes the ranking", "Uncertainty in a storm",
-                      "What was known at dispatch?", "Lag features", "Test the weather rule"):
+                      "What was known at dispatch?", "Lag features", "Test the weather rule", "Test the weather rule"):
             question = page.text_content(".follow span").replace("Continue the conversation", "").strip()
             page.click(".follow")
             assert page.inner_text(".bubble") == question
@@ -86,11 +86,11 @@ def exercise(page, url):
                 source.click()
                 assert page.inner_text("#modalTitle") == name
                 page.click(".close")
-        assert "week eight" in page.inner_text(".thread")
+        assert "validate the bike forecast" in page.inner_text(".thread")
         assert page.locator(".follow").count() == 0
-        for _ in range(5):
+        for _ in range(6):
             page.click(".earlier")
-        assert "wet morning commute" in page.inner_text(".thread")
+        assert "Where did we leave off" in page.inner_text(".thread")
         buttons.nth(1).click()
         for title in ("Rain changes the ranking", "What was known at dispatch?"):
             question = page.inner_text(".follow span").splitlines()[-1]
@@ -144,7 +144,7 @@ if __name__ == "__main__":
             browser = pw.chromium.launch()
             exercise(browser.new_page(reduced_motion="reduce"), url)
             browser.close()
-            print("Passed: both maps, 26 guided turns, all citations, tasks, reset and 18 layouts.")
+            print("Passed: both maps, 28 guided turns, all citations, tasks, reset and 18 layouts.")
         finally:
             proc.terminate()
             proc.wait(timeout=5)
