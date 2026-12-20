@@ -10,6 +10,9 @@ import webbrowser
 ASSETS = {
     "/": ("index.html", "text/html"),
     "/app.mjs": ("app.mjs", "text/javascript"),
+    "/voice.mjs": ("voice.mjs", "text/javascript"),
+    "/orb.mjs": ("orb.mjs", "text/javascript"),
+    "/narration.mjs": ("narration.mjs", "text/javascript"),
     "/sky.mjs": ("sky.mjs", "text/javascript"),
     "/workspace.mjs": ("workspace.mjs", "text/javascript"),
     "/style.css": ("style.css", "text/css"),
@@ -53,6 +56,7 @@ class Demo(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Permissions-Policy", "microphone=(), camera=()")
         self.send_header("Referrer-Policy", "no-referrer")
         policy = ("default-src 'none'; frame-ancestors 'none'; base-uri 'none'; "
                   "form-action 'none'; connect-src 'none'; ")
@@ -62,7 +66,7 @@ class Demo(BaseHTTPRequestHandler):
             digest = base64.b64encode(hashlib.sha256(css).digest()).decode()
             policy += f"style-src 'sha256-{digest}'; media-src data:"
         else:
-            policy += "script-src 'self'; style-src 'self'; img-src 'self'"
+            policy += "script-src 'self'; style-src 'self'; img-src 'self'; media-src data:"
         self.send_header("Content-Security-Policy", policy)
         self.end_headers()
         self.wfile.write(data)

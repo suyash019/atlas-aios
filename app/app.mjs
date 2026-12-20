@@ -1,3 +1,4 @@
+import { voice } from './voice.mjs'
 import { orbit } from './sky.mjs'
 import { projects, records, byId, tasks, prompts, activity } from './workspace.mjs'
 
@@ -82,7 +83,7 @@ function home() {
  <aside class="right"><section><div class="line"><h2>Projects &amp; Study</h2></div>${projects.map(projectButton).join('')}</section>
  <section class="skills"><div class="line"><h2>Skills</h2><button data-filter="skill">View all ${skills.length} ${icon('arrow')}</button></div>${skills.slice(0, 5).map(noteLink).join('')}</section></aside>
  </div>
- <div class="dock"><a href="#chat">${icon(state.mode)}Explore a guided conversation<span>${icon('arrow')}</span></a><small>Sample replies · <a class="watch" href="/watch.html">▶ Watch the walkthrough</a></small></div>`
+ <div class="dock"><a href="#chat">${icon(state.mode)}Explore a guided conversation<span>${icon('arrow')}</span></a><small><a class="watch" href="#voice">◖ Voice demo</a> &nbsp; · &nbsp; <a class="watch" href="/watch.html">▶ Watch the walkthrough</a></small></div>`
   const box = $('#graph')
   if (matchMedia('(max-width: 720px)').matches) box.classList.add('radar')
   map = orbit({
@@ -125,7 +126,7 @@ function chat() {
     q = q.followUp
   }
   view.innerHTML = `<div class="inner"><div class="line"><h1>Guided chat</h1>${switcher()}</div>
- <div class="conversation"><section class="questions"><h2>Choose a conversation</h2>${prompts.map((p, i) => `<button data-question="${i}" aria-pressed="${state.question === i}">${p.question}${icon('arrow')}</button>`).join('')}<a class="watch" href="/watch.html">▶ Watch the walkthrough</a></section>
+ <div class="conversation"><section class="questions"><a class="vLink" href="#voice">◖ &nbsp; Voice demo · Bike demand</a><h2>Choose a conversation</h2>${prompts.map((p, i) => `<button data-question="${i}" aria-pressed="${state.question === i}">${p.question}${icon('arrow')}</button>`).join('')}<a class="watch" href="/watch.html">▶ Watch the walkthrough</a></section>
  <section class="thread" aria-live="polite">
  ${history.length ? `<button class="earlier" data-previous>‹ Previous turn · ${history.at(-1).answer}</button>` : ''}
  ${q ? `<div class="bubble">${q.question}</div>` : ''}
@@ -159,12 +160,13 @@ function render() {
   map?.()
   map = null
   const route = location.hash.slice(1)
-  const page = ['workspace', 'chat'].includes(route) ? route : 'home'
+  const page = ['workspace', 'chat', 'voice'].includes(route) ? route : 'home'
   document.body.dataset.page = page
   document.body.dataset.mode = state.mode
   for (const a of document.querySelectorAll('nav a'))
-    a.setAttribute('aria-current', a.hash === '#' + page ? 'page' : 'false')
-  ;({ home, workspace, chat })[page]()
+    a.setAttribute('aria-current', a.hash === '#' + (page === 'voice' ? 'chat' : page) ? 'page' : 'false')
+  if (page === 'voice') map = voice(view)
+  else ({ home, workspace, chat })[page]()
 }
 document.addEventListener('click', (e) => {
   const button = e.target.closest('button')

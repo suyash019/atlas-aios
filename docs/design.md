@@ -28,7 +28,9 @@ The renderer draws the decorative field separately from the interactive records.
 
 ## Voice and routing
 
-In the personal installation, MLX Whisper turns speech into text locally. The chosen assistant processes the text, and Kokoro can speak the reply using a preset voice. Fable is one of the available voices. The main hands-free path supports Astra and on-device processing. The demo has no microphone access or voice engine.
+In the personal installation, MLX Whisper turns speech into text locally. The chosen assistant processes the text, and Kokoro can speak the reply using a preset voice. Fable is one of the available voices. The main hands-free path supports Astra and on-device processing. The demo uses prerecorded speech. The launcher blocks microphone and camera access through Permissions Policy.
+
+The [replay](../app/voice.mjs) reads the same seven exchanges as Guided Chat. The audio clock selects the active line and its source, even after a seek. A 30 Hz volume envelope drives the [particle mesh](../app/orb.mjs). Gaps between questions and replies show the thinking state. Opening a note pauses playback. Reduced motion keeps the mesh still while captions and status continue to update.
 
 The routing layer can suggest how to handle a request. Jev is an optional paid check on that suggestion. An opinion about a route does not execute a task. The demonstration makes no routing requests and has no provider integrations.
 

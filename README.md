@@ -4,7 +4,7 @@
 
 I built Atlas so I could switch assistants without losing the thread of a project. It connects the notes I study, the decisions I make and the work I still need to do.
 
-[Watch the 78-second walkthrough](#watch-the-walkthrough) · [Run the demo](#run-the-demo) · [Explore the architecture](#how-atlas-works) · [Read the engineering notes](docs/design.md) · [Verify the build](#verification)
+[Watch the 83-second walkthrough](#watch-the-walkthrough) · [Run the demo](#run-the-demo) · [Explore the architecture](#how-atlas-works) · [Read the engineering notes](docs/design.md) · [Verify the build](#verification)
 
 ![Codex · Astra showing the galaxy, sample priorities, activity and project skills](docs/astra.svg)
 
@@ -16,7 +16,11 @@ I built Atlas so I could switch assistants without losing the thread of a projec
 
 Start on Home and watch the same notes take shape in Astra’s galaxy and Claude’s brain. Open Bike demand and follow a model comparison from a weekly average to a question about rainy commutes. The conversation ends back in Workspace with a test to run.
 
-The video combines real captures of the demo with illustrated close-ups of a scripted exchange. Michael voices the analyst and Fable voices Atlas. Both are synthetic. You can step through the same dialogue in Chat and check the sources yourself.
+[![Atlas questioning whether the forecast was available at dispatch](docs/voice.svg)](app/watch.html)
+
+Select **Voice demo** on Home or in Chat to play the conversation yourself. The orbit responds to each speaker. Pause, skip an exchange or open the source under a reply to check the evidence. The demo never requests microphone access.
+
+The walkthrough uses interface captures and the same particle renderer as the app. Both voices are synthetic, generated locally with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M). Puck plays the analyst and Fable plays Atlas.
 
 [Download the standalone video player](app/watch.html) using **Download raw file** on GitHub, then open the saved HTML in a browser. The file includes the video, English captions and a transcript. If you have the repository, open `app/watch.html` directly or select **Watch the walkthrough** on Home or in Chat.
 
@@ -73,7 +77,7 @@ The diagram describes my personal installation. This repository contains the int
 
 The personal Obsidian vault, original study materials, private history, account settings and voice recordings are excluded. All screenshots come from the synthetic demo. The activity charts illustrate a fictional twelve-week period and are independent of GitHub contributions.
 
-The [local server](demo.py) serves seven named assets. It has no upload route, provider credentials or connection to a notes directory. The browser keeps task changes in session storage. [See the isolation checks](docs/design.md#isolation-and-failure-cases).
+The [local server](demo.py) serves ten named assets. It has no upload route, provider credentials or connection to a notes directory. The browser keeps task changes in session storage. [See the isolation checks](docs/design.md#isolation-and-failure-cases).
 
 ## Verification
 

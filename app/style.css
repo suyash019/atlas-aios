@@ -977,3 +977,96 @@ dialog .label {
 .questions .watch {
   margin: 18px 14px;
 }
+
+.vLink {
+  color: #84ecd8;
+  margin-bottom: 25px;
+  padding: 10px 15px;
+  border: 1px solid #61e5d43d;
+  border-radius: 24px;
+  background: #28655f30;
+}
+.voiceStage {
+  --signal: #c2b9ff;
+  margin: 0 auto;
+  max-width: 1220px;
+}
+.voiceStage[data-phase="Speaking"] { --signal: #83f5dd }
+.voiceStage[data-phase="Thinking"] { --signal: #ffbfeb }
+.vHead, .vControls {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  color: var(--muted);
+}
+.vHead {
+  justify-content: space-between;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+}
+.vHead > span { font-size: 19px; color: var(--text); font-weight: 600 }
+.vScene {
+  display: grid;
+  grid-template-columns: 49% 1fr;
+  align-items: center;
+  gap: 4%;
+  min-height: clamp(450px, calc(100svh - 285px), 730px);
+}
+.vArt { display: grid; justify-items: center; padding-bottom: 20px }
+.vArt canvas, .vArt canvas:active {
+  position: static;
+  width: min(100%, 59svh);
+  height: auto;
+  aspect-ratio: 1;
+  cursor: default;
+  touch-action: auto;
+}
+.vPhase, .vWho {
+  color: var(--signal);
+  text-transform: uppercase;
+  letter-spacing: .18em;
+  font-weight: 650;
+  font-size: 13px;
+  white-space: pre;
+}
+.vPhase::before { content: '●'; margin-right: 10px }
+.vScript { min-width: 0 }
+.vWords {
+  margin: 18px 0 30px;
+  font-size: clamp(25px, 2.65vw, 41px);
+  line-height: 1.24;
+  letter-spacing: -.033em;
+  font-weight: 500;
+  color: #eef4ff;
+  min-height: 5em;
+  text-wrap: pretty;
+}
+.vSource {
+  color: var(--green);
+  font-size: 15px;
+  border-bottom: 1px solid #73e6cd52;
+  padding: 8px 0;
+}
+.vSource span { color: var(--muted); margin-right: 5px }
+.vSource strong { font-weight: 550 }
+.vControls { border-top: 1px solid var(--line); padding: 19px 0 0; font-variant-numeric: tabular-nums }
+.vControls button { height: 42px; justify-content: center; min-width: 32px }
+.vControls button:disabled { opacity: .35; cursor: default }
+.vControls .vPlay { background: #c3deff; color: #102340; border-radius: 50%; min-width: 46px; height: 46px }
+.vControls input { flex: 1; min-width: 30px; accent-color: #82e4d7; cursor: pointer }
+.vControls .vMute { min-width: 61px }
+.vFine { text-align: center; color: var(--muted); font-size: 13px; margin: 8px 0 20px }
+@media (max-width: 720px) {
+  .vScene { display: block; min-height: 0 }
+  .vHead { padding: 14px 0; font-size: 13px; gap: 8px }
+  .vHead > span { font-size: 15px }
+  .vArt canvas { width: min(85%, 34svh) }
+  .vArt { padding-bottom: 10px }
+  .vPhase, .vWho { font-size: 11px }
+  .vWords { font-size: clamp(20px, 5vw, 24px); margin: 6px 0; min-height: 6.2em }
+  .vSource { font-size: 13px; margin-bottom: 12px }
+  .vControls { gap: 4px; font-size: 12px; padding-top: 9px }
+  .vControls .vPlay { min-width: 37px; height: 37px }
+  .vDuration, .vHead small { display: none }
+  .vFine { font-size: 11px }
+}

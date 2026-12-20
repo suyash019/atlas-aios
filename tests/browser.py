@@ -5,7 +5,7 @@ import subprocess
 import sys
 import tempfile
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -131,6 +131,37 @@ def exercise(page, url):
             page.click(f'nav a[href="#{tab}"]')
             page.wait_for_selector(f'body[data-page="{tab}"]')
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (tab, width)
+    page.click('.dock a[href="#voice"]')
+    page.wait_for_selector(".voiceStage")
+    page.click(".vMute")
+    assert page.inner_text(".vMute") == "Unmute"
+    page.click(".vPlay")
+    page.wait_for_selector('[data-phase="Listening"]')
+    expect(page.locator(".vClock")).to_have_text("0:01")
+    page.click(".vPlay")
+    page.wait_for_selector('[data-phase="Paused"]')
+    page.click(".vNext")
+    assert 'wet morning' in page.inner_text(".vWords")
+    page.click(".vBack")
+    assert 'pick up' in page.inner_text(".vWords")
+    page.locator(".vControls input").fill("5")
+    assert 'weekly comparison' in page.inner_text(".vWords")
+    page.click(".vPlay")
+    page.wait_for_selector('[data-phase="Speaking"]')
+    page.click(".vSource")
+    page.wait_for_selector('[data-phase="Paused"]')
+    assert page.inner_text("#modalTitle") == "Model comparison"
+    page.click(".close")
+    for width in (320, 390, 740, 1001, 1280, 1440):
+        page.set_viewport_size({"width":width, "height":850})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+    page.locator(".vControls input").fill("67.8")
+    page.click(".vPlay")
+    page.wait_for_selector('[data-phase="Complete"]')
+    page.click(".vPlay")
+    page.wait_for_selector('[data-phase="Listening"]')
+    page.click('.vHead a')
+    page.wait_for_selector(".vLink")
     assert not errors, errors
 
 
@@ -144,7 +175,7 @@ if __name__ == "__main__":
             browser = pw.chromium.launch()
             exercise(browser.new_page(reduced_motion="reduce"), url)
             browser.close()
-            print("Passed: both maps, 28 guided turns, all citations, tasks, reset and 18 layouts.")
+            print("Passed: both maps, 28 guided turns, all citations, tasks, reset, voice replay and 24 layouts.")
         finally:
             proc.terminate()
             proc.wait(timeout=5)
