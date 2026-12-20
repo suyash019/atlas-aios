@@ -1,0 +1,52 @@
+# Inside Atlas
+
+[Back to the tour](../README.md)
+
+## Why keep memory with the project?
+
+A single chat mixes observations, suggestions and decisions. A suggestion can be useful without ever being adopted. In my personal installation, Atlas stores project records with a source and a type so that a later conversation can distinguish a proposed change from an accepted decision.
+
+Take the fictional bike forecast. “Try a neural network” is an experiment. “Use Lasso for the pilot” is a decision. “Compare errors on rainy days” is an open task. All three can be true at the same time. Keeping them separate makes it possible to revisit the experiment without losing track of what the team chose.
+
+## From a question to a source
+
+In the personal system, a project sets the scope for retrieval. The local index supports text matching and can add semantic matches when embeddings are available. Atlas uses selected passages and project records to assemble context. The source remains available for checking the answer. A connected assistant can receive the selected text, so running the index locally does not make all reasoning local.
+
+The demo takes a shorter path that can be inspected end to end.
+
+1. [The sample dataset](../app/workspace.mjs) gives every note and skill a stable ID. A question holds a response and a list of source IDs.
+2. [The interface](../app/app.mjs) resolves each citation through the same ID map that powers Workspace and the graph. The selected assistant changes the visual presentation. Both views show the same authored explanation.
+3. A priority points back to its source. Marking it complete updates the task list for that browser tab. Changing views or refreshing keeps the selection during the current run.
+
+A citation in the demo is an explicit link. The visual tour does not measure retrieval quality, model accuracy or performance on real data.
+
+## Mapping the same records twice
+
+The [map renderer](../app/sky.mjs) seeds a position from the view, record type and ID. This keeps positions stable within a view when records are reordered. The galaxy samples a spiral with depth. The brain samples a volume bounded by anatomical contours. A perspective projection turns the rotated coordinates into canvas positions.
+
+The renderer draws the decorative field separately from the interactive records. It groups projected records into screen regions so pointer selection checks nearby points. It draws each note relationship once. The note list provides a second way to open small or overlapping points. Both layouts support reduced motion.
+
+## Voice and routing
+
+In the personal installation, MLX Whisper turns speech into text locally. The chosen assistant processes the text, and Kokoro can speak the reply using a preset voice. Fable is one of the available voices. The main hands-free path supports Astra and on-device processing. The demo has no microphone access or voice engine.
+
+The routing layer can suggest how to handle a request. Jev is an optional paid check on that suggestion. An opinion about a route does not execute a task. The demonstration makes no routing requests and has no provider integrations.
+
+## Skills and automation
+
+A skill describes a repeatable procedure. For example, **Check for leakage** asks when each feature becomes available. The project already records that the forecast is made one hour ahead, so the procedure has a concrete test. A current-hour count that is still accumulating cannot be used as if it were final.
+
+The personal system can run recurring checks and bring their results back into the workspace. In the demo, **Prepare a digest** and **Review a pipeline** expose the reasoning behind those workflows. No background jobs run against the visitor’s accounts.
+
+## Isolation and failure cases
+
+The [launcher](../demo.py) reads an explicit set of bundled files before opening a local port. An absent sample module or a symbolic link stops startup. A browser request cannot select a filesystem path. The page policy disables outbound connections and the demo has no API for changing files.
+
+| Failure to catch | Check |
+| --- | --- |
+| A citation or map point refers to a missing note | [Data tests](../tests/data.test.mjs) resolve every link and compare both layouts. |
+| An unrelated note becomes available to the demo | [Server tests](../tests/test_server.py) place a marker outside the app folder, monitor file opens and reject redirected or missing fixtures. |
+| A request reaches an unintended service | The server rejects unexpected paths and Host headers. The [browser test](../tests/browser.py) rejects page requests outside the temporary server. |
+| A control looks active but leads nowhere | The browser test opens records on both maps, follows every guided citation and checks completion, reload and reset. |
+
+These checks cover the packaged demo. They do not audit the separate personal installation.

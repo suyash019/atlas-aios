@@ -1,0 +1,85 @@
+# Atlas
+
+**A thinking and learning assistant** · Personal AI operating system
+
+I built Atlas so I could switch assistants without losing the thread of a project. It connects the notes I study, the decisions I make and the work I still need to do.
+
+[Run the demo](#run-the-demo) · [Explore the architecture](#how-atlas-works) · [Read the engineering notes](docs/design.md) · [Verify the build](#verification)
+
+![Codex · Astra showing the galaxy, sample priorities, activity and project skills](docs/astra.svg)
+
+> **Synthetic demo.** All notes, projects, tasks, skills and activity shown here are fictional. Guided Chat uses prewritten replies with working citations. The demo runs without accounts, API keys or an Obsidian vault.
+
+## Why I built it
+
+I was already using Obsidian to give AI assistants context. The slow part was figuring out which pieces to bring into each conversation. A project might have a study note explaining a method, a later experiment that changed my mind and a task to check an assumption. If I pasted only the study note, the assistant missed the decision.
+
+Atlas keeps that context with the project. I can open a source, see how it connects to other notes and pick up the next task from the same workspace. The model can change while the evidence stays accessible.
+
+## Run the demo
+
+Download and extract the repository or clone it. From the repository root, run this command with Python 3.9 or later.
+
+```sh
+python3 demo.py
+```
+
+The launcher opens a browser on a random loopback port. If you prefer to open the printed address yourself, use `python3 demo.py --no-browser`. The demo uses the Python standard library and browser APIs. No package install is required.
+
+### Follow one decision in a minute
+
+1. **Home** · Switch from **Codex · Astra** to **Claude · Opus**. Rotate the map and open a bright point. Both layouts contain the same 33 notes and 8 skills.
+2. **Chat** · Choose **Why try Lasso before a neural network?** Open **Model comparison** under Sources. The fictional validation errors are 6.1 and 6.4 bikes per hour. The next question is whether that small advantage holds on rainy days.
+3. **Workspace** · From the source, select **Open project**. Read **Rainy-hour audit**, then check **Validate the bike forecast**. Return Home to see the completed priority.
+
+Choose **Synthetic demo → Reset sample workspace** to start over. Stop the server with Ctrl+C. A fresh launch starts a new session.
+
+## Two views of one workspace
+
+![Claude · Opus displaying the same synthetic workspace as a three-dimensional brain](docs/claude.svg)
+
+Teal circles open notes. Violet diamonds open reusable skills. The surrounding particles give the map shape. Drag to rotate, scroll or pinch to zoom, and double-click to reset. Keyboard users can focus the map and use the arrow keys, +, − and Home. Every record is also available in Workspace.
+
+| From a question to its sources | From a source to a project |
+| --- | --- |
+| [![Guided Chat with a model comparison and three links to notes](docs/chat.svg)](docs/chat.svg) | [![Bike demand workspace with priorities and linked study notes](docs/workspace.svg)](docs/workspace.svg) |
+| Try a worked backpropagation example, diagnose overfitting or plan a small product pilot. | Inspect the evidence, follow related concepts and update a task. |
+
+## How Atlas works
+
+![Personal system architecture showing project memory, context selection, routing, voice and reviewed actions](docs/architecture.svg)
+
+The diagram describes my personal installation. This repository contains the interactive showcase and selected implementation code. The table separates the two.
+
+| Capability | Personal installation | Runnable demo |
+| --- | --- | --- |
+| Project memory | Obsidian notes, decisions, tasks and an index for text and semantic search | A fixed set of [linked records](app/workspace.mjs) and tab-local task state |
+| Knowledge maps | Notes and skills projected onto two interactive 3D layouts | The [Atlas renderer](app/sky.mjs) operating on synthetic records |
+| Assistant routing | Codex and Claude Code with an optional Jev route check | Two visual modes with the same guided questions |
+| Voice | Local MLX Whisper transcription and Kokoro speech synthesis | [Documented voice path](docs/design.md#voice-and-routing) |
+| Skills and automation | Reusable procedures and recurring checks | Eight inspectable skill examples and synthetic activity charts |
+
+## Privacy
+
+The personal Obsidian vault, original study materials, private history, account settings and voice recordings are excluded. All screenshots come from the synthetic demo. The activity charts illustrate a fictional twelve-week period and are independent of GitHub contributions.
+
+The [local server](demo.py) serves six named assets. It has no upload route, provider credentials or connection to a notes directory. The browser keeps task changes in session storage. [See the isolation checks](docs/design.md#isolation-and-failure-cases).
+
+## Verification
+
+Run the standard-library Python tests and the JavaScript data and geometry tests with Node.js 20 or later.
+
+```sh
+python3 -B -m unittest discover -s tests
+node --test tests/data.test.mjs
+```
+
+For the optional browser walkthrough, install Playwright in a development environment.
+
+```sh
+python3 -m pip install playwright
+python3 -m playwright install chromium
+python3 -B tests/browser.py
+```
+
+The walkthrough starts the launcher with a temporary home, blocks external page requests, tries every question in both views and checks the citations, task state and layout at six widths.

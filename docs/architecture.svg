@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="500" viewBox="0 0 1280 500" font-family="system-ui, sans-serif">
+<title>How the personal Atlas installation handles a request</title>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#8bbefd"/></marker></defs>
+<rect width="1280" height="500" rx="22" fill="#081120"/>
+<text x="40" y="52" font-size="17" font-weight="600" letter-spacing="3" fill="#9fc6ff">ATLAS   /   PERSONAL INSTALLATION</text>
+<g transform="translate(40,86)">
+<rect width="270" height="176" rx="17" stroke="#304767" fill="#111f35"/>
+<text x="22" y="36" font-size="17" fill="#97bbf6">01</text>
+<text x="22" y="78" font-size="26" font-weight="600" fill="#f3f6ff">Capture</text>
+<g fill="#c2d3eb" font-size="20"><text x="22" y="118">Typed request</text><text x="22" y="147">Whisper transcription</text></g>
+<path d="M272 88h31" marker-end="url(#arrow)" stroke="#8bbefd" stroke-width="2"/>
+</g>
+<g transform="translate(350,86)">
+<rect width="270" height="176" rx="17" stroke="#304767" fill="#111f35"/>
+<text x="22" y="36" font-size="17" fill="#97bbf6">02</text>
+<text x="22" y="78" font-size="26" font-weight="600" fill="#f3f6ff">Select context</text>
+<g fill="#c2d3eb" font-size="20"><text x="22" y="118">Relevant excerpts</text><text x="22" y="147">Decisions and skills</text></g>
+<path d="M272 88h31" marker-end="url(#arrow)" stroke="#8bbefd" stroke-width="2"/>
+</g>
+<g transform="translate(660,86)">
+<rect width="270" height="176" rx="17" stroke="#304767" fill="#111f35"/>
+<text x="22" y="36" font-size="17" fill="#97bbf6">03</text>
+<text x="22" y="78" font-size="26" font-weight="600" fill="#f3f6ff">Route</text>
+<g fill="#c2d3eb" font-size="20"><text x="22" y="118">Codex or Claude Code</text><text x="22" y="147">Optional Jev check</text></g>
+<path d="M272 88h31" marker-end="url(#arrow)" stroke="#8bbefd" stroke-width="2"/>
+</g>
+<g transform="translate(970,86)">
+<rect width="270" height="176" rx="17" stroke="#304767" fill="#111f35"/>
+<text x="22" y="36" font-size="17" fill="#97bbf6">04</text>
+<text x="22" y="78" font-size="26" font-weight="600" fill="#f3f6ff">Respond</text>
+<g fill="#c2d3eb" font-size="20"><text x="22" y="118">Answer with sources</text><text x="22" y="147">Kokoro speech</text></g>
+
+</g>
+<g stroke="#8bbefd" fill="none" stroke-width="2" marker-end="url(#arrow)">
+<path d="M485 356V271"/><path d="M1105 262V349"/>
+</g>
+<g fill="#aec6e8" font-size="18"><text x="505" y="316">Retrieve</text><text x="891" y="316">Review before saving</text></g>
+<rect x="40" y="356" width="1200" height="104" rx="18" stroke="#285361" fill="#0c2530"/>
+<text x="66" y="418" font-size="25" fill="#7be8ce" font-weight="600">Project memory</text>
+<text x="335" y="417" font-size="21" fill="#d4e5e9">Obsidian notes   ·   Local index   ·   Decisions   ·   Priorities   ·   Reusable skills</text>
+</svg>
