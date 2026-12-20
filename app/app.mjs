@@ -1,3 +1,4 @@
+import { intro, audioSrc } from './narration.mjs'
 import { voice } from './voice.mjs'
 import { orbit } from './sky.mjs'
 import { projects, records, byId, tasks, prompts, activity } from './workspace.mjs'
@@ -6,14 +7,15 @@ const $ = (s) => document.querySelector(s)
 const view = $('#view'),
   modal = $('dialog')
 const key = 'atlas:' + document.documentElement.dataset.run
-const state = JSON.parse(sessionStorage.getItem(key) || 'null') || {
+const standalone = document.documentElement.hasAttribute('data-tour')
+const state = (!standalone && JSON.parse(sessionStorage.getItem(key) || 'null')) || {
   mode: 'codex',
   done: [],
   question: null,
   project: 'all',
 }
 function save() {
-  sessionStorage.setItem(key, JSON.stringify(state))
+  if (!standalone) sessionStorage.setItem(key, JSON.stringify(state))
 }
 let map
 let revealLibrary = false
@@ -43,7 +45,7 @@ for (const a of document.querySelectorAll('nav a'))
 $('#about').insertAdjacentHTML('beforeend', icon('info'))
 const skills = records.filter((r) => r.kind === 'skill')
 const notes = records.filter((r) => r.kind === 'note')
-const modes = { codex: 'Codex · Astra', claude: 'Claude · Opus' }
+const modes = { codex: 'ChatGPT · Astra', claude: 'Claude · Opus' }
 function switcher() {
   return `<div class="modes" role="group" aria-label="Assistant view">${Object.entries(modes)
     .map(
@@ -73,6 +75,11 @@ function home() {
  <section class="activity"><div class="line"><h2>Activity</h2><small>12 weeks</small></div>${activity.map(chart).join('')}<small class="caption">Synthetic activity</small></section></aside>
  <section class="center">
  ${switcher()}
+ <button class="homeTalk" id="talk">
+  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 10v4m4-8v12m4-16v20m4-17v14m4-11v8m4-6v4"/></svg>
+  <span>Talk with ${state.mode === 'codex' ? 'Astra' : 'Opus'}</span>
+  <small>Bike demand · Voice demo</small>${icon('arrow')}
+ </button>
  <div class="map" id="graph"><canvas></canvas></div>
  <div class="mapbar">
  <button data-filter="note"><i></i>${notes.length} notes</button><button data-filter="skill"><i></i>${skills.length} skills</button>
@@ -83,7 +90,9 @@ function home() {
  <aside class="right"><section><div class="line"><h2>Projects &amp; Study</h2></div>${projects.map(projectButton).join('')}</section>
  <section class="skills"><div class="line"><h2>Skills</h2><button data-filter="skill">View all ${skills.length} ${icon('arrow')}</button></div>${skills.slice(0, 5).map(noteLink).join('')}</section></aside>
  </div>
- <div class="dock"><a href="#chat">${icon(state.mode)}Explore a guided conversation<span>${icon('arrow')}</span></a><small><a class="watch" href="#voice">◖ Voice demo</a> &nbsp; · &nbsp; <a class="watch" href="/watch.html">▶ Watch the walkthrough</a></small></div>`
+ <div class="tourBar"><button class="watch" id="tour">▶ Play walkthrough</button><small>1:12 · Synthetic conversation</small></div>`
+  $('#talk').onclick = () => openVoice()
+  $('#tour').onclick = playTour
   const box = $('#graph')
   if (matchMedia('(max-width: 720px)').matches) box.classList.add('radar')
   map = orbit({
@@ -126,7 +135,7 @@ function chat() {
     q = q.followUp
   }
   view.innerHTML = `<div class="inner"><div class="line"><h1>Guided chat</h1>${switcher()}</div>
- <div class="conversation"><section class="questions"><a class="vLink" href="#voice">◖ &nbsp; Voice demo · Bike demand</a><h2>Choose a conversation</h2>${prompts.map((p, i) => `<button data-question="${i}" aria-pressed="${state.question === i}">${p.question}${icon('arrow')}</button>`).join('')}<a class="watch" href="/watch.html">▶ Watch the walkthrough</a></section>
+ <div class="conversation"><section class="questions"><a class="vLink" href="#voice">◖ &nbsp; Voice demo · Bike demand</a><h2>Choose a conversation</h2>${prompts.map((p, i) => `<button data-question="${i}" aria-pressed="${state.question === i}">${p.question}${icon('arrow')}</button>`).join('')}<a class="watch" href="#home">‹ Back to Home</a></section>
  <section class="thread" aria-live="polite">
  ${history.length ? `<button class="earlier" data-previous>‹ Previous turn · ${history.at(-1).answer}</button>` : ''}
  ${q ? `<div class="bubble">${q.question}</div>` : ''}
@@ -156,7 +165,62 @@ $('#about').onclick = () =>
     'Atlas · Local session',
     `<p>All notes, skills, tasks, commits and activity are synthetic. The two maps use the same sample records. Only the bright teal dots and violet diamonds open records.</p><p>Guided chat uses prewritten answers. No models, accounts or personal files are connected. Changes to priorities last in this tab until the demo restarts.</p><button class="jump" id="restart">Reset sample workspace ${icon('reset')}</button>`,
   )
-function render() {
+// Start playback in the original click so browsers keep the user gesture.
+function openVoice(audio) {
+  stopTour()
+  history.pushState(null, '', '#voice')
+  render(audio || new Audio(audioSrc))
+  positionView()
+  $('.vPlay').focus({ preventScroll: true })
+}
+let stopTour = () => {}
+function playTour() {
+  const track = new Audio(audioSrc)
+  let frame
+  function stop() {
+    track.pause()
+    cancelAnimationFrame(frame)
+    window.removeEventListener('pagehide', stop)
+    stopTour = () => {}
+    if ($('#tour')) {
+      $('#tour').textContent = '▶ Play walkthrough'
+      $('#tour').onclick = playTour
+    }
+  }
+  let shown
+  function show(mode) {
+    if (shown === mode) return
+    shown = mode
+    if (state.mode !== mode) {
+      state.mode = mode
+      map?.()
+      home()
+      document.body.dataset.mode = mode
+    }
+    $('#tour').textContent = '■ Stop walkthrough'
+    $('#tour').onclick = () => { stop(); render() }
+  }
+  function advance() {
+    if (modal.open || document.body.dataset.page !== 'home') return stop()
+    if (track.currentTime >= intro - .05) {
+      window.removeEventListener('pagehide', stop)
+      stopTour = () => {}
+      openVoice(track)
+      return
+    }
+    show(track.currentTime < intro / 2 ? 'codex' : 'claude')
+    frame = requestAnimationFrame(advance)
+  }
+  stopTour = stop
+  window.addEventListener('pagehide', stop)
+  track.play().catch(() => {
+    stop()
+    if ($('#tour')) $('#tour').textContent = 'Playback unavailable · Try again'
+  })
+  advance()
+}
+function render(audio) {
+  stopTour()
   map?.()
   map = null
   const route = location.hash.slice(1)
@@ -165,7 +229,7 @@ function render() {
   document.body.dataset.mode = state.mode
   for (const a of document.querySelectorAll('nav a'))
     a.setAttribute('aria-current', a.hash === '#' + (page === 'voice' ? 'chat' : page) ? 'page' : 'false')
-  if (page === 'voice') map = voice(view)
+  if (page === 'voice') map = voice(view, modes[state.mode], audio)
   else ({ home, workspace, chat })[page]()
 }
 document.addEventListener('click', (e) => {
@@ -201,13 +265,16 @@ document.addEventListener('click', (e) => {
     return
   }
   if (button.id === 'restart') {
+    if (standalone) return location.replace(location.href.split('#')[0])
     sessionStorage.removeItem(key)
     sessionStorage.removeItem('skyMotion')
     location.replace(location.pathname)
     return
   }
-  if (d.mode) state.mode = d.mode
-  else if (d.question !== undefined) {
+  if (d.mode) {
+    stopTour()
+    state.mode = d.mode
+  } else if (d.question !== undefined) {
     state.question = Number(d.question)
     state.depth = 0
   } else if (d.next !== undefined) state.depth = (state.depth || 0) + 1

@@ -4,25 +4,23 @@
 
 I built Atlas so I could switch assistants without losing the thread of a project. It connects the notes I study, the decisions I make and the work I still need to do.
 
-[Watch the 83-second walkthrough](#watch-the-walkthrough) · [Run the demo](#run-the-demo) · [Explore the architecture](#how-atlas-works) · [Read the engineering notes](docs/design.md) · [Verify the build](#verification)
+[Watch the 72-second walkthrough](#watch-the-walkthrough) · [Run the demo](#run-the-demo) · [Explore the architecture](#how-atlas-works) · [Read the engineering notes](docs/design.md) · [Verify the build](#verification)
 
-![Codex · Astra showing the galaxy, sample priorities, activity and project skills](docs/astra.svg)
+![ChatGPT · Astra showing the galaxy, sample priorities, activity and project skills](docs/astra.svg)
 
 > **Synthetic demo.** All notes, projects, tasks, skills and activity shown here are fictional. Guided Chat uses prewritten replies with working citations. The demo runs without accounts, API keys or an Obsidian vault.
 
 ## Watch the walkthrough
 
-**“Hey Atlas, let’s pick up the bike demand project. Where did we leave off?”**
+**“Hey Atlas, let’s get back to the bike forecast. Where did we leave off?”**
 
-Start on Home and watch the same notes take shape in Astra’s galaxy and Claude’s brain. Open Bike demand and follow a model comparison from a weekly average to a question about rainy commutes. The conversation ends back in Workspace with a test to run.
+One click under the model switcher takes you from the map into a project conversation. The analyst wants to switch models whenever it rains. Atlas asks how a driver leaving at seven could know the weather at eight. That question changes the experiment.
 
 [![Atlas questioning whether the forecast was available at dispatch](docs/voice.svg)](app/watch.html)
 
-Select **Voice demo** on Home or in Chat to play the conversation yourself. The orbit responds to each speaker. Pause, skip an exchange or open the source under a reply to check the evidence. The demo never requests microphone access.
+Select **Talk with Astra** or **Talk with Opus** on Home to start the same scripted exchange. Pause, skip ahead or open a source to check the evidence. Both voices are synthetic, generated locally with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M). Puck plays the analyst and Fable plays Atlas.
 
-The walkthrough uses interface captures and the same particle renderer as the app. Both voices are synthetic, generated locally with [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M). Puck plays the analyst and Fable plays Atlas.
-
-[Download the standalone video player](app/watch.html) using **Download raw file** on GitHub, then open the saved HTML in a browser. The file includes the video, English captions and a transcript. If you have the repository, open `app/watch.html` directly or select **Watch the walkthrough** on Home or in Chat.
+[Download the standalone walkthrough](app/watch.html) using **Download raw file** on GitHub, then open the saved HTML in a browser. Select **Play walkthrough** to see the galaxy and brain before the conversation begins. Your browser draws the maps, particles and text at the size of your screen. The file includes offline audio, synchronized dialogue and a transcript. [English captions](docs/Atlas.vtt) are also available separately.
 
 ## Why I built it
 
@@ -42,7 +40,7 @@ The launcher opens a browser on a random loopback port. If you prefer to open th
 
 ### Follow one decision in a minute
 
-1. **Home** · Switch from **Codex · Astra** to **Claude · Opus**. Rotate the map and open a bright point. Both layouts contain the same 80 notes and 8 skills.
+1. **Home** · Switch from **ChatGPT · Astra** to **Claude · Opus**. Rotate the map and open a bright point. Both layouts contain the same 80 notes and 8 skills.
 2. **Chat** · Choose the first prompt about picking up the bike demand project. Follow **Continue the conversation** and open the two sources for each reply. In the third exchange, check which hours the data covers.
 3. **Workspace** · In the final reply, read **Test the weather rule** and select **Open project**. Find **Validate the bike forecast** under Priorities. Check it off and return Home to see the updated status.
 

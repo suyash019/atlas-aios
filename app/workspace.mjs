@@ -601,41 +601,41 @@ export const tasks = [
 // The film and the guided conversation use identical turns and synthetic evidence.
 const conversation = [
   {
-    question: 'Hey Atlas, let’s pick up the bike demand project. Where did we leave off?',
+    question: 'Hey Atlas, let’s get back to the bike forecast. Where did we leave off?',
     answer:
-      'Lasso won the weekly comparison. You were going to drop the neural network, but you left one question open.',
+      'Lasso won for the week, but you wanted to check the morning commute before dropping the neural network.',
     refs: ['slices', 'comparison'],
   },
   {
-    question: 'The wet morning commute. Does Lasso still win when it rains?',
+    question: 'Yeah, I was wondering if Lasso still wins when it rains.',
     answer:
-      'Actually, the ranking flips. In the rain, Lasso missed by ten bikes an hour. The network missed by seven.',
+      'Actually, the network did better in the rain. It missed by seven bikes an hour, compared with ten for Lasso.',
     refs: ['rain', 'weighted'],
   },
   {
-    question: 'Wait. Is that rainy mornings, or every hour it rained?',
-    answer: 'Every rainy hour. Twenty-four in total. We don’t have a separate score for mornings yet.',
+    question: 'Hang on, are those just the rainy mornings or every hour it rained?',
+    answer: 'All twenty-four rainy hours. We don’t have a separate score for mornings yet.',
     refs: ['sample', 'rain'],
   },
   {
-    question: 'Okay, let’s switch to the network whenever it rains.',
-    answer: 'The van leaves at seven. How do you know at seven if it’ll rain at eight?',
+    question: 'So why don’t we just switch to the network whenever it rains?',
+    answer: 'The van leaves at seven. How would the driver know it’s going to rain at eight?',
     refs: ['weather', 'lag'],
   },
   {
-    question: 'Oh. I used the actual weather. That’s cheating.',
-    answer: 'Right. What could the driver have seen before leaving?',
+    question: 'Ah, I see what I did there. I used the actual weather.',
+    answer: 'What could you use instead that the driver already had at seven?',
     refs: ['lag', 'weather'],
   },
   {
-    question: 'The seven o’clock forecast. So we test the switch with that, even when it’s wrong.',
+    question: 'We’d have the forecast by then, so we could try that and see how often it steers us wrong.',
     answer:
-      'Exactly. Keep Lasso as the baseline. Test both rules on week eight, and score the morning commute separately.',
+      'Exactly. Keep Lasso as the baseline, test the forecast rule on week eight, and score mornings separately.',
     refs: ['switchtest', 'split'],
   },
   {
-    question: 'Okay. Which note do I need for that?',
-    answer: 'Open “Test the weather rule.” Your next step is to validate the bike forecast.',
+    question: 'Can you pull up the note so I can pick it up from there?',
+    answer: 'It’s called “Test the weather rule.” Your next step is to validate the bike forecast.',
     refs: ['switchtest', 'comparison'],
   },
 ].reduceRight((followUp, turn) => ({ ...turn, followUp }), null)

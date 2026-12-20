@@ -62,9 +62,11 @@ class Demo(BaseHTTPRequestHandler):
                   "form-action 'none'; connect-src 'none'; ")
         if self.path == "/watch.html":
             # The same portable player also works as a standalone offline file.
-            css = data.partition(b"<style>")[2].partition(b"</style>")[0]
-            digest = base64.b64encode(hashlib.sha256(css).digest()).decode()
-            policy += f"style-src 'sha256-{digest}'; media-src data:"
+            for tag in ("style", "script"):
+                content = data.partition(f"<{tag}>".encode())[2].partition(f"</{tag}>".encode())[0]
+                digest = base64.b64encode(hashlib.sha256(content).digest()).decode()
+                policy += f"{tag}-src 'sha256-{digest}'; "
+            policy += "img-src data:; media-src data:"
         else:
             policy += "script-src 'self'; style-src 'self'; img-src 'self'; media-src data:"
         self.send_header("Content-Security-Policy", policy)

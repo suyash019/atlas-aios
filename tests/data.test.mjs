@@ -62,10 +62,7 @@ test('the conversation follows the decision through to the week eight test', () 
 })
 
 test('the offline captions match all spoken turns and cross the minute boundary', () => {
-  const page = readFileSync(new URL('../app/watch.html', import.meta.url), 'utf8')
-  const track = page.match(/data:text\/vtt;base64,([^"]+)/)
-  assert.ok(track, 'missing captions')
-  const vtt = Buffer.from(track[1], 'base64').toString('utf8')
+  const vtt = readFileSync(new URL('../docs/Atlas.vtt', import.meta.url), 'utf8')
   const seconds = (stamp) => stamp.split(':').reduce((total, part) => total * 60 + Number(part), 0)
   const spoken = []
   let previousEnd = 0

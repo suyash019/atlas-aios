@@ -504,44 +504,6 @@ canvas:active {
 .hint {
   margin-top: 6px;
 }
-.dock {
-  text-align: center;
-  padding: 0 0 24px;
-}
-.dock > a {
-  width: min(580px, 100%);
-  height: 60px;
-  gap: 14px;
-  padding: 8px 12px 8px 22px;
-  background: linear-gradient(120deg, #172c49, #121e34);
-  box-shadow:
-    0 16px 70px #407df119,
-    inset 0 1px #ffffff08;
-  border: 1px solid #9bc8ff50;
-  border-radius: 30px;
-  color: #d9e8ff;
-  font-size: 15px;
-}
-.dock > a:hover {
-  border-color: #b9daff;
-}
-.dock > a > svg {
-  width: 21px;
-  height: 21px;
-}
-.dock > a span {
-  display: grid;
-  place-items: center;
-  margin-left: auto;
-  border-radius: 100%;
-  background: #c1deff;
-  color: #081529;
-  width: 36px;
-  height: 36px;
-}
-.dock small {
-  margin-top: 10px;
-}
 .inner {
   max-width: 1200px;
   margin: auto;
@@ -739,9 +701,6 @@ dialog .label {
   .center {
     padding: 20px 0 18px;
   }
-  .dock > a {
-    height: 54px;
-  }
 }
 @media (max-width: 1000px) {
   header {
@@ -839,11 +798,6 @@ dialog .label {
   .right {
     padding: 0 0 24px;
   }
-  .dock > a {
-    font-size: 14px;
-    gap: 9px;
-    padding-left: 13px;
-  }
   .work,
   .conversation {
     display: flex;
@@ -883,13 +837,6 @@ dialog .label {
   }
   .mapbar {
     gap: 0;
-  }
-  .dock > a span {
-    width: 28px;
-    height: 28px;
-  }
-  .dock > a {
-    font-size: 13px;
   }
 }
 .touch {
@@ -1070,3 +1017,63 @@ dialog .label {
   .vDuration, .vHead small { display: none }
   .vFine { font-size: 11px }
 }
+
+.homeTalk {
+  margin: 15px 0 0;
+  display: flex;
+  width: min(94%, 465px);
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 17px;
+  border-radius: 26px;
+  border: 1px solid #7fd8fc52;
+  background: linear-gradient(115deg, #193654bd, #11213d9e);
+  box-shadow: inset 0 1px #ffffff08, 0 8px 32px #0001;
+  font-size: 15px;
+  z-index: 1;
+}
+.homeTalk:hover { border-color: #9ff6ed }
+.homeTalk svg:first-child {
+  width: 20px;
+  stroke: #8df4dc;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  fill: none;
+}
+.homeTalk small { margin-left: auto; color: #b6c9e6 }
+.homeTalk .arrow { color: var(--accent) }
+body[data-mode="claude"] .homeTalk { background: linear-gradient(115deg, #392934, #161d38); border-color: #ffba974a }
+body[data-mode="claude"] .homeTalk svg:first-child { stroke: #ffba97 }
+@media (max-width: 460px) {
+  .homeTalk { width: 100%; gap: 6px; padding: 8px 10px; font-size: 13px }
+  .homeTalk small { font-size: 10px }
+  .homeTalk .arrow { display: none }
+  .modes button { font-size: 11px; gap: 4px; padding: 8px }
+}
+
+.tourBar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0 24px;
+}
+.tourBar .watch { color: #b7dafa; font-size: 14px }
+.tourBar small { padding-left: 16px; border-left: 1px solid var(--line) }
+@media (max-width: 1000px) {
+  .tourBar { flex-wrap: wrap; gap: 8px; padding: 8px 0 20px }
+  .tourBar small { padding-left: 0; border: 0 }
+  main:has(.tourBar) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 6vw }
+  main .dashboard { display: contents }
+  .tourBar { grid-area: 2/1/3/3 }
+}
+@media (max-width: 720px) {
+  main:has(.tourBar) { display: flex; flex-direction: column }
+  .dashboard .center { order: -2; padding-bottom: 0 }
+  .tourBar { order: -1 }
+}
+.vTranscript { max-width: 720px; margin: auto; padding: 4px 0 30px }
+.vTranscript summary { cursor: pointer; color: var(--accent); text-align: center; font-size: 13px }
+.vTranscript p { margin-top: 16px }
+.vTranscript b { margin-right: 12px; color: var(--green) }

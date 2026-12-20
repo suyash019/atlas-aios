@@ -1,0 +1,94 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.300
+[Astra’s galaxy rotates on Home.]
+
+00:00:03.300 --> 00:00:06.600
+[The same notes form Claude’s brain.]
+
+00:00:06.600 --> 00:00:08.952
+Analyst · Hey Atlas, let’s get back to the
+bike forecast.
+
+00:00:08.952 --> 00:00:10.258
+Where did we leave off?
+
+00:00:10.848 --> 00:00:12.312
+Atlas · Lasso won for the week,
+
+00:00:12.312 --> 00:00:16.117
+but you wanted to check the morning
+commute before dropping the neural
+network.
+
+00:00:16.307 --> 00:00:19.218
+Analyst · Yeah, I was wondering if Lasso
+still wins when it rains.
+
+00:00:19.758 --> 00:00:22.267
+Atlas · Actually, the network did better
+in the rain.
+
+00:00:22.267 --> 00:00:26.030
+It missed by seven bikes an hour, compared
+with ten for Lasso.
+
+00:00:26.190 --> 00:00:28.394
+Analyst · Hang on, are those just the
+rainy mornings
+
+00:00:28.394 --> 00:00:29.771
+or every hour it rained?
+
+00:00:30.301 --> 00:00:31.660
+Atlas · All twenty-four rainy hours.
+
+00:00:31.660 --> 00:00:34.717
+We don’t have a separate score for
+mornings yet.
+
+00:00:34.977 --> 00:00:37.952
+Analyst · So why don’t we just switch to
+the network whenever it rains?
+
+00:00:38.632 --> 00:00:40.005
+Atlas · The van leaves at seven.
+
+00:00:40.005 --> 00:00:43.026
+How would the driver know it’s going to
+rain at eight?
+
+00:00:43.416 --> 00:00:46.194
+Analyst · Ah, I see what I did there. I
+used the actual weather.
+
+00:00:46.674 --> 00:00:50.556
+Atlas · What could you use instead that
+the driver already had at seven?
+
+00:00:50.767 --> 00:00:52.158
+Analyst · We’d have the forecast by then,
+
+00:00:52.158 --> 00:00:55.172
+so we could try that and see how often it
+steers us wrong.
+
+00:00:55.822 --> 00:00:57.960
+Atlas · Exactly. Keep Lasso as the
+baseline,
+
+00:00:57.960 --> 00:01:01.881
+test the forecast rule on week eight, and
+score mornings separately.
+
+00:01:02.191 --> 00:01:04.659
+Analyst · Can you pull up the note so I
+can pick it up from there?
+
+00:01:05.199 --> 00:01:07.162
+Atlas · It’s called “Test the weather
+rule.”
+
+00:01:07.162 --> 00:01:10.106
+Your next step is to validate the bike
+forecast.

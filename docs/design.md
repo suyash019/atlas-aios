@@ -40,6 +40,12 @@ A skill describes a repeatable procedure. For example, **Check for leakage** ask
 
 The personal system can run recurring checks and bring their results back into the workspace. In the demo, **Prepare a digest** and **Review a pipeline** expose the reasoning behind those workflows. No background jobs run against the visitor’s accounts.
 
+## Standalone walkthrough
+
+Use `python3 bundle.py` after changing the interface or narration. The script packages the same modules, CSS, icon and voice recording into `app/watch.html`. This lets the browser render the interface directly, including on high-density screens. The launcher restricts inline JavaScript and CSS to the hashes of the packaged content.
+
+The first 6.6 seconds of the audio are silent. **Play walkthrough** uses that interval for the two maps. The Home conversation button skips straight to the first line. Both paths use the same timeline for captions, source links and particle motion.
+
 ## Isolation and failure cases
 
 The [launcher](../demo.py) reads an explicit set of bundled files before opening a local port. An absent sample module or a symbolic link stops startup. A browser request cannot select a filesystem path. The page policy disables outbound connections and the demo has no API for changing files.

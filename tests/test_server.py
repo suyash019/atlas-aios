@@ -7,6 +7,7 @@ import threading
 import unittest
 
 import demo
+import bundle
 
 
 class TestServer(unittest.TestCase):
@@ -55,10 +56,13 @@ class TestServer(unittest.TestCase):
                         self.assertIn("connect-src 'none'", reply.getheader("Content-Security-Policy"))
                     body = reply.read()
                     if path == "/watch.html":
-                        self.assertIn(b"data:video/mp4;base64,", body)
-                        self.assertIn(b"data:text/vtt;base64,", body)
-                        self.assertIn(b"Scripted chat", body)
-                        self.assertNotIn(b"<script", body)
+                        self.assertEqual(body, bundle.build().encode())
+                        self.assertIn(b"data:audio/mpeg;base64,", body)
+                        self.assertNotIn(b"data:video/", body)
+                        self.assertIn(b"Read the conversation", body)
+                        policy = reply.getheader("Content-Security-Policy")
+                        self.assertIn("script-src 'sha256-", policy)
+                        self.assertNotIn("unsafe-inline", policy)
                     client.close()
             finally:
                 http.shutdown()

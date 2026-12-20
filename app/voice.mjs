@@ -1,6 +1,6 @@
 import { paintOrb } from './orb.mjs'
 import { prompts, byId } from './workspace.mjs'
-import { levels, timing, audioSrc } from './narration.mjs'
+import { levels, timing, audioSrc, intro } from './narration.mjs'
 
 const turns = []
 for (let q = prompts[0]; q; q = q.followUp) turns.push(q)
@@ -15,9 +15,9 @@ export function voiceFrame(time) {
 }
 
 const clock = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0')
-export function voice(view) {
+export function voice(view, model, playing) {
   view.innerHTML = `<section class="voiceStage" aria-label="Synthetic voice conversation">
-    <div class="vHead"><a href="#chat">‹ &nbsp; Guided chat</a><span>Bike demand</span><small>Scripted replay</small></div>
+    <div class="vHead"><a href="#home">‹ &nbsp; Home</a><span>Bike demand</span><small>${model} · Scripted replay</small></div>
     <div class="vScene">
       <div class="vArt"><canvas width="920" height="920" aria-hidden="true"></canvas>
         <span class="vPhase"></span></div>
@@ -31,23 +31,27 @@ export function voice(view) {
       <button class="vPlay" aria-label="Play conversation">▶</button>
       <button class="vBack" aria-label="Previous exchange">❮</button>
       <span class="vClock"></span>
-      <input type="range" min="0" max="68" step="0.05" value="0" aria-label="Conversation position">
-      <span class="vDuration">1:08</span>
+      <input type="range" min="0" max="65.4" step="0.05" value="0" aria-label="Conversation position">
+      <span class="vDuration">1:05</span>
       <button class="vNext" aria-label="Next exchange">❯</button>
       <button class="vMute">Mute</button>
     </div>
     <p class="vFine">Synthetic notes and voices · No microphone or live model</p>
+    <details class="vTranscript"><summary>Read the conversation</summary>
+      ${turns.map(line => `<p><b>Analyst</b> ${line.question}</p><p><b>Atlas</b> ${line.answer}</p>`).join('')}
+    </details>
   </section>`
   const el = selector => view.querySelector(selector)
   const stage = el('.voiceStage'), canvas = el('canvas'), slider = el('input')
   const play = el('.vPlay'), mute = el('.vMute'), source = el('.vSource')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-  const audio = new Audio(audioSrc)
+  const audio = playing || new Audio(audioSrc)
+  const position = () => Math.max(0, audio.currentTime - intro)
   const dialog = document.querySelector('dialog')
   let raf, previous, lastPhase, lastTime
   function draw() {
     cancelAnimationFrame(raf)
-    const time = audio.currentTime
+    const time = position()
     const { turn, reply, phase, level } = voiceFrame(time)
     const line = turns[turn]
     const key = turn * 2 + Number(reply)
@@ -79,12 +83,12 @@ export function voice(view) {
     if (!audio.paused && !audio.ended) raf = requestAnimationFrame(draw)
   }
   function seek(t) {
-    audio.currentTime = t
+    audio.currentTime = intro + t + (t > 0 ? 0.00001 : 0)
     draw()
   }
   play.onclick = () => {
     if (!audio.paused) return audio.pause()
-    if (audio.ended) seek(0)
+    if (audio.ended || audio.currentTime < intro) seek(0)
     audio.play().catch(() => {
       if (stage.isConnected) el('.vFine').textContent = 'Could not play audio. Try again or read the exchange in Guided chat.'
     })
@@ -92,7 +96,7 @@ export function voice(view) {
   slider.oninput = () => seek(Number(slider.value))
   for (const [selector, delta] of [['.vBack', -1], ['.vNext', 1]]) {
     el(selector).onclick = () => {
-      const index = Math.max(0, Math.min(turns.length - 1, voiceFrame(audio.currentTime).turn + delta))
+      const index = Math.max(0, Math.min(turns.length - 1, voiceFrame(position()).turn + delta))
       seek(timing[index * 2][0])
     }
   }
@@ -106,10 +110,12 @@ export function voice(view) {
   window.addEventListener('pagehide', pause)
   audio.onplay = audio.onpause = audio.onended = audio.onseeked = draw
   audio.onloadedmetadata = () => {
-    slider.max = audio.duration
-    el('.vDuration').textContent = clock(audio.duration)
+    slider.max = audio.duration - intro
+    el('.vDuration').textContent = clock(audio.duration - intro)
   }
+  if (audio.readyState) audio.onloadedmetadata()
   draw()
+  if (playing && audio.paused) play.click()
   return () => {
     overlay.disconnect()
     window.removeEventListener('pagehide', pause)
