@@ -1,73 +1,67 @@
 # Search the fictional Atlas workspace
 
-Run from the repository root with Python 3.9 or later. The command needs only
-the standard library and the bundled [80 notes](data/notes.json). It runs
-offline, independently of the browser walkthrough.
+Run from the repository root with Python 3.9 or later. The command uses the
+standard library and [80 public notes](data/notes.json). It runs offline and
+independently of the browser walkthrough.
 
 ```sh
 python3 -m atlas_core --project "Bike demand" "rain forecast at dispatch"
+python3 -m atlas_core --project "Bike demand" "rainy mornings" --json
 ```
 
-Look for `[weather]` first. It explains what the team knew at dispatch.
-The linked `[switchtest]` passage proposes an experiment. Its recommendation
-to count false alarms and missed showers gives you a way to check the rule.
-You can trace each result by its ID in the snapshot.
+In the first result, `weather` explains what the team knew at dispatch.
+The linked `switchtest` proposes an experiment. In the second search, look
+for `sample`. It says mornings have never been scored separately. The search
+preserves the whole passage so a reader can see that caveat.
 
-Try a question with a missing measurement.
-
-```sh
-python3 -m atlas_core --project "Bike demand" "morning errors"
-```
-
-The `[sample]` note says that morning errors have not been scored separately.
-Each excerpt preserves the full note, including caveats. A search result shows
-evidence for you to read. The engine cannot tell whether a passage answers
-every part of a question. A query with no matching words returns no sources.
-
-## Check the project boundary
+## Inspect a selection
 
 ```sh
 python3 -m atlas_core --project "Vision lab" "threshold review budget"
 python3 -m atlas_core --project "Queue pilot" "review budget"
-python3 -m atlas_core --project "Signal desk" "missing hour zero coverage"
+python3 -m atlas_core --project "Signal desk" "missing hour zero coverage" --limit 2 --max-bytes 450
 ```
 
-The first two projects share a link between `threshold` and `cost`. Only
-Queue pilot can return `cost`. Each project has its own vocabulary and word
-counts, so edits in another project cannot change its ranking.
+Vision lab and Queue pilot share an edge between `threshold` and `cost`.
+Only Queue pilot can return `cost`. A link can promote a match within the
+project. It cannot bring an unrelated passage into the candidate list.
 
-## How selection works
+| Option | Effect |
+| --- | --- |
+| `--method bm25` | Default. Accounts for word rarity, repetition and passage length. |
+| `--method weighted` | Compare a simpler score that counts each matched word once. |
+| `--limit N` | Return up to N sources. Defaults to three. |
+| `--max-bytes N` | Cap the combined UTF-8 size of quoted bodies. Titles and metadata are outside the budget. By default there is no byte limit. |
+| `--json` | Print the project revision, method, status, unmatched terms and ranked sources. |
+| `--expect-revision HASH` | Use a revision from an earlier JSON response. Exit with code 2 before emitting evidence if the source data has changed. |
 
-1. [Load the snapshot](corpus.py). Validate IDs and links across all four
-   projects, then restrict the index to the selected project.
-2. [Rank notes](retrieval.py). Match distinct words after case folding and
-   dropping common filler words. In a project with N notes, a word found in
-   d notes contributes `1 + ln((N + 1) / (d + 1))`. Multiply that contribution
-   by 1.5 for a title match. Repetition gives no extra weight. Break ties
-   by note ID.
-3. [Assemble context](context.py). Keep the best hit first. Discard candidates
-   below 40% of its score. Give direct neighbors a 25% ranking boost among
-   the remaining matches. Skip identical passages and stop at three sources.
-   Each entry shows the words and any link that helped select it.
+Each JSON source includes a stable ID, title, full text, raw lexical score,
+normalized matches, title terms, link origin and human-readable reason. Link
+promotion happens after scoring, so scores can appear out of order.
+The score measures relevance within this query and project. It is not a probability.
 
-The weights are heuristics. Exact word matching can miss paraphrases or
-different word forms. The command lists query words missing from the selected
-titles and passages. It never reads the demo's scripted answers or citations.
+A valid query exits with code 0. The JSON status is `ok`, `no_match`, or
+`budget_too_small` when the best passage cannot fit. Invalid input exits
+with code 2. A result can still miss an important qualifier. For example,
+weekly Lasso errors do not establish errors on Sundays.
 
-## Verify or refresh the data
+## Verify the results
 
 ```sh
 python3 -B -m unittest discover -s tests
+python3 -B -m evaluation.evaluate --check
 node --test tests/*.mjs
 ```
 
-The [Python tests](../tests/test_core.py) change and remove evidence in
-memory and check how citations change. The [snapshot test](../tests/export.test.mjs)
-checks every field against the public workspace. Node.js 20 or later is
-needed only for JavaScript tests and refreshing the snapshot.
+See the [retrieval design](../docs/retrieval.md), [comparison and failure cases](../evaluation/RESULTS.md)
+and [source change tests](../tests/test_retrieval.py). For an optional local
+installation, run `python3 -m pip install .` in a virtual environment.
+The installed command is `atlas-search`. Building the package requires setuptools.
 
-If the [fictional notes](../app/workspace.mjs) change, rebuild from the
-repository root and run both suites again.
+The [export check](../tests/export.test.mjs) compares every field with the
+public workspace. Node.js 20 or later is needed for JavaScript tests and
+refreshing the snapshot. If the [fictional notes](../app/workspace.mjs)
+change, rebuild from the repository root and run the checks again.
 
 ```sh
 node tools/export_notes.mjs > atlas_core/data/notes.json

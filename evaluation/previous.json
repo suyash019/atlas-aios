@@ -1,0 +1,195 @@
+{
+  "Bike demand": {
+    "rain forecast at dispatch": [
+      "weather",
+      "switchtest",
+      "rain"
+    ],
+    "rainy morning": [
+      "slices",
+      "sample"
+    ],
+    "rainy mornings": [
+      "slices",
+      "comparison",
+      "rain"
+    ],
+    "What did the drivers know when the vans left?": [],
+    "Compare dry hours and rainy hours": [
+      "dry",
+      "rain",
+      "comparison"
+    ],
+    "Which model should we use for the pilot?": [
+      "comparison",
+      "weather"
+    ],
+    "How many candidate features does Lasso start with?": [
+      "baseline"
+    ],
+    "bike model validation errors": [
+      "comparison",
+      "split",
+      "baseline"
+    ],
+    "Does an empty dock hide unmet rentals?": [
+      "censor"
+    ],
+    "Lasso and ridge with correlated predictors": [
+      "ridge",
+      "lasso",
+      "baseline"
+    ],
+    "What was the Lasso error on Sundays?": [
+      "comparison",
+      "dry",
+      "baseline"
+    ],
+    "submarine navigation": []
+  },
+  "Vision lab": {
+    "defect threshold review budget": [
+      "threshold"
+    ],
+    "accuracy under imbalance": [
+      "imbalance"
+    ],
+    "How do we prevent leakage between training and testing?": [
+      "batch",
+      "dropout",
+      "overfit"
+    ],
+    "scratched components": [
+      "groups",
+      "loss"
+    ],
+    "gradient checks": [
+      "finite",
+      "chain",
+      "filters"
+    ],
+    "Why did validation loss rise after epoch 9?": [
+      "overfit",
+      "steps"
+    ],
+    "precision and recall": [
+      "precision",
+      "recall"
+    ],
+    "Which parameters stay frozen during transfer?": [
+      "transfer",
+      "batch",
+      "dropout"
+    ],
+    "patch resolution and position features": [
+      "patches",
+      "position"
+    ],
+    "Should dropout run during evaluation?": [
+      "dropout",
+      "batch"
+    ],
+    "How many GPUs trained the classifier?": [
+      "filters",
+      "jacobian"
+    ],
+    "annual subscription price": []
+  },
+  "Queue pilot": {
+    "bike model on paper": [
+      "friction"
+    ],
+    "review budget": [
+      "cost"
+    ],
+    "tickets shared by mechanics": [
+      "handover",
+      "rollout"
+    ],
+    "time to approval": [
+      "timing"
+    ],
+    "What if we attached the wrong bike?": [
+      "undo"
+    ],
+    "time to approval and correction counter": [
+      "rework",
+      "timing"
+    ],
+    "What does a successful pilot measure?": [
+      "scope",
+      "trial",
+      "metric"
+    ],
+    "estimates for single bikes": [
+      "scope"
+    ],
+    "When can the test expand to a second shop?": [
+      "rollout",
+      "trial"
+    ],
+    "intake prototype and the original paper observation": [
+      "friction",
+      "handoff",
+      "shadow"
+    ],
+    "What did the pilot cost in dollars?": [
+      "scope",
+      "trial",
+      "metric"
+    ],
+    "weather forecast": []
+  },
+  "Signal desk": {
+    "missing hour zero coverage": [
+      "missing"
+    ],
+    "repeated clock hour": [
+      "zone"
+    ],
+    "How do we avoid double counting sensor readings?": [
+      "dedup",
+      "missing",
+      "zone"
+    ],
+    "How do we tell if a sensor is offline?": [
+      "dedup",
+      "drift",
+      "recovery"
+    ],
+    "alert cooldown and recovery intervals": [
+      "recovery",
+      "cooldown",
+      "alerts"
+    ],
+    "missing sensor readings": [
+      "missing",
+      "dedup"
+    ],
+    "recompute late arrivals": [
+      "watermark"
+    ],
+    "schema change": [
+      "schema",
+      "version",
+      "zone"
+    ],
+    "median and median absolute deviation": [
+      "scale"
+    ],
+    "How do we handle delayed data?": [
+      "replay",
+      "version"
+    ],
+    "What is the sensor battery voltage?": [
+      "dedup",
+      "drift",
+      "recovery"
+    ],
+    "defect threshold review budget": [
+      "schema",
+      "version",
+      "robust"
+    ]
+  }
+}

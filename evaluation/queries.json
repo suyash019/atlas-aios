@@ -1,0 +1,58 @@
+{
+  "Bike demand": [
+    ["exact", "rain forecast at dispatch", ["weather", "switchtest"]],
+    ["inflection", "rainy morning", ["sample"]],
+    ["inflection", "rainy mornings", ["sample"]],
+    ["paraphrase", "What did the drivers know when the vans left?", ["weather"]],
+    ["multi", "Compare dry hours and rainy hours", ["dry", "rain"]],
+    ["ambiguous", "Which model should we use for the pilot?", ["comparison"]],
+    ["exact", "How many candidate features does Lasso start with?", ["baseline"]],
+    ["boundary", "bike model validation errors", ["comparison"]],
+    ["paraphrase", "Does an empty dock hide unmet rentals?", ["censor"]],
+    ["multi", "Lasso and ridge with correlated predictors", ["lasso", "ridge"]],
+    ["missing", "What was the Lasso error on Sundays?", []],
+    ["missing", "submarine navigation", []]
+  ],
+  "Vision lab": [
+    ["boundary", "defect threshold review budget", ["threshold"]],
+    ["exact", "accuracy under imbalance", ["imbalance"]],
+    ["paraphrase", "How do we prevent leakage between training and testing?", ["groups"]],
+    ["inflection", "scratched components", ["groups"]],
+    ["inflection", "gradient checks", ["finite"]],
+    ["exact", "Why did validation loss rise after epoch 9?", ["overfit"]],
+    ["multi", "precision and recall", ["precision", "recall"]],
+    ["paraphrase", "Which parameters stay frozen during transfer?", ["transfer"]],
+    ["multi", "patch resolution and position features", ["patches", "position"]],
+    ["ambiguous", "Should dropout run during evaluation?", ["dropout"]],
+    ["missing", "How many GPUs trained the classifier?", []],
+    ["missing", "annual subscription price", []]
+  ],
+  "Queue pilot": [
+    ["boundary", "bike model on paper", ["friction"]],
+    ["boundary", "review budget", ["cost"]],
+    ["inflection", "tickets shared by mechanics", ["handover"]],
+    ["exact", "time to approval", ["timing"]],
+    ["paraphrase", "What if we attached the wrong bike?", ["undo"]],
+    ["multi", "time to approval and correction counter", ["timing", "rework"]],
+    ["ambiguous", "What does a successful pilot measure?", ["metric"]],
+    ["inflection", "estimates for single bikes", ["scope"]],
+    ["paraphrase", "When can the test expand to a second shop?", ["rollout"]],
+    ["multi", "intake prototype and the original paper observation", ["friction", "handoff"]],
+    ["missing", "What did the pilot cost in dollars?", []],
+    ["missing", "weather forecast", []]
+  ],
+  "Signal desk": [
+    ["exact", "missing hour zero coverage", ["missing"]],
+    ["inflection", "repeated clock hour", ["zone"]],
+    ["paraphrase", "How do we avoid double counting sensor readings?", ["dedup"]],
+    ["ambiguous", "How do we tell if a sensor is offline?", ["fresh"]],
+    ["multi", "alert cooldown and recovery intervals", ["cooldown", "recovery"]],
+    ["boundary", "missing sensor readings", ["missing"]],
+    ["exact", "recompute late arrivals", ["watermark"]],
+    ["inflection", "schema change", ["schema"]],
+    ["multi", "median and median absolute deviation", ["median", "scale"]],
+    ["paraphrase", "How do we handle delayed data?", ["watermark"]],
+    ["missing", "What is the sensor battery voltage?", []],
+    ["missing", "defect threshold review budget", []]
+  ]
+}

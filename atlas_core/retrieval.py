@@ -1,24 +1,16 @@
 """Explainable word matching. Statistics and postings belong to one project."""
 
-import math
-import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from typing import Iterable
 
-from .corpus import Note, project_notes
+from .corpus import Note, project_notes, revision
+from .normalization import tokens, variant, vocabulary_map
+from .ranking import bm25, rarity
 
 
+DEFAULT_METHOD = "bm25"
 TITLE_BOOST = 1.5
-_FILLER = frozenset("""
-    a an and are as at be by can could did do does for from had has have how i
-    in is it of on or our should the their this to was we were what when where
-    which who why will with would you
-""".split())
-
-
-def terms(text: str) -> set[str]:
-    return set(re.findall(r"[^\W_]+", text.casefold())) - _FILLER
 
 
 @dataclass(frozen=True)
@@ -30,28 +22,59 @@ class Match:
 
 
 class Index:
-    def __init__(self, notes: Iterable[Note], project: str):
+    def __init__(self, notes: Iterable[Note], project: str, *, method: str = DEFAULT_METHOD,
+                 normalize: bool = True, title_boost: float = TITLE_BOOST):
+        if method not in {"weighted", "bm25", "keyword"}:
+            raise ValueError(f"Unknown ranking method: {method}")
+        self.method = method
+        self.normalize = normalize
+        self.title_boost = title_boost
         self._notes = project_notes(notes, project)
-        self._postings: dict[str, set[str]] = defaultdict(set)
-        self._titles: dict[str, set[str]] = {}
-        for key, note in self._notes.items():
-            self._titles[key] = terms(note.title)
-            for word in self._titles[key] | terms(note.text):
-                self._postings[word].add(key)
+        self.project = next(iter(self._notes.values())).project
+        self.revision = revision(self._notes.values())
+        documents = {k: tokens(n.title + " " + n.text, normalize=normalize)
+                     for k, n in self._notes.items()}
+        vocabulary = {w for words in documents.values() for w in words}
+        self._aliases = vocabulary_map(vocabulary) if normalize else {}
+        self._vocabulary = vocabulary
+        self._postings: dict[str, dict[str, int]] = defaultdict(dict)
+        self._titles = {k: self.terms(n.title) for k, n in self._notes.items()}
+        self._lengths = {k: len(words) for k, words in documents.items()}
+        self._mean = sum(self._lengths.values()) / len(documents)
+        for key, words in documents.items():
+            counts = Counter(self._aliases.get(w, w) for w in words)
+            for word, count in counts.items():
+                self._postings[word][key] = count
+
+    def terms(self, text: str) -> set[str]:
+        words = tokens(text, normalize=self.normalize)
+        if not self.normalize:
+            return set(words)
+        normalized = set()
+        for word in words:
+            root = variant(word)
+            if root in self._vocabulary:
+                normalized.add(root)
+            else:
+                normalized.add(self._aliases.get(word, word))
+        return normalized
 
     def search(self, query: str) -> list[Match]:
         if not query.strip():
             raise ValueError("Enter a nonempty query")
         scores: dict[str, float] = defaultdict(float)
         matched: dict[str, list[str]] = defaultdict(list)
-        # Stable addition order also makes equivalent queries tie identically.
-        for word in sorted(terms(query)):
-            ids = self._postings.get(word)
-            if not ids:
-                continue
-            weight = 1 + math.log((1 + len(self._notes)) / (1 + len(ids)))
-            for key in ids:
-                scores[key] += weight * (TITLE_BOOST if word in self._titles[key] else 1)
+        for word in sorted(self.terms(query)):
+            postings = self._postings.get(word, {})
+            for key, count in postings.items():
+                if self.method == "bm25":
+                    weight = bm25(len(self._notes), len(postings), count,
+                                  self._lengths[key], self._mean)
+                elif self.method == "weighted":
+                    weight = rarity(len(self._notes), len(postings))
+                else:
+                    weight = 1.0
+                scores[key] += weight * (self.title_boost if word in self._titles[key] else 1)
                 matched[key].append(word)
 
         return [

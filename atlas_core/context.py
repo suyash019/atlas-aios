@@ -1,14 +1,9 @@
-"""Select a small set of attributable passages, without synthesizing an answer."""
+"""Select intact passages, preserving caveats and project boundaries."""
 
 from dataclasses import dataclass
 from typing import Optional
 
 from .retrieval import Index, Match
-
-
-MAX_EXCERPTS = 3
-MIN_RELATIVE_SCORE = 0.4
-LINK_BOOST = 1.25
 
 
 @dataclass(frozen=True)
@@ -26,28 +21,50 @@ class Citation:
         return " · ".join(parts)
 
 
-def assemble(index: Index, query: str) -> list[Citation]:
-    """Keep the direct hit first. A link can promote but never create a match."""
+def passage_key(text: str) -> str:
+    # Preserve numbers, punctuation and negation. A single digit can reverse a decision.
+    return " ".join(text.casefold().split())
+
+
+def assemble(index: Index, query: str, *, limit: int = 3, max_bytes: Optional[int] = None,
+             link_boost: float = 1.25, floor: float = 0.25,
+             check_overlap: bool = True) -> list[Citation]:
+    """Count UTF-8 bytes of quoted text only. Never truncate a note to fit."""
+    if limit < 1 or (max_bytes is not None and max_bytes < 1):
+        raise ValueError("Excerpt and byte limits must be positive")
     hits = index.search(query)
     if not hits:
         return []
+    # One common word alone is weak evidence for a longer question.
+    if check_overlap and len(index.terms(query)) >= 3 and len(hits) > 1:
+        if all(len(hit.words) == 1 for hit in hits):
+            return []
     best = hits[0]
-    # Intersect the anchor's outgoing edges with project-scoped search hits.
-    # No full-workspace ID lookup is needed, even for cross-project links.
     neighbors = set(best.note.links)
 
-    def priority(hit: Match) -> tuple[float, str]:
-        boost = LINK_BOOST if hit.note.id in neighbors else 1.0
-        return (-hit.score * boost, hit.note.id)
+    def adjusted_score(hit: Match) -> float:
+        boost = link_boost if hit.note.id in neighbors else 1.0
+        return hit.score * boost
 
-    result = [Citation(best)]
-    seen = {best.note.text}
-    for hit in sorted(hits[1:], key=priority):
-        if len(result) >= MAX_EXCERPTS:
+    result = []
+    seen = set()
+    remaining = max_bytes
+    # Only consider hits from the same index, even for cross-project edges.
+    others = sorted(hits[1:], key=lambda h: (-adjusted_score(h), h.note.id))
+    for hit in [best] + others:
+        if len(result) >= limit:
             break
-        if hit.score < MIN_RELATIVE_SCORE * best.score or hit.note.text in seen:
+        key = passage_key(hit.note.text)
+        if adjusted_score(hit) < floor * best.score or key in seen:
             continue
-        parent = best.note.id if hit.note.id in neighbors else None
+        if remaining is not None:
+            size = len(hit.note.text.encode("utf-8"))
+            if size > remaining:
+                if hit is best:
+                    return []  # Never detach a neighbor from its primary evidence.
+                continue
+            remaining -= size
+        parent = best.note.id if hit is not best and hit.note.id in neighbors else None
         result.append(Citation(hit, parent))
-        seen.add(hit.note.text)
+        seen.add(key)
     return result

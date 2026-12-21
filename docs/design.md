@@ -10,6 +10,8 @@ Take the fictional bike forecast. “Try a neural network” is an experiment. �
 
 ## From a question to a source
 
+The [standalone Python engine](retrieval.md) searches the same fictional notes independently of the browser. [Run a query](../atlas_core/USAGE.md) or inspect the [retrieval results](../evaluation/RESULTS.md).
+
 In the personal system, a project sets the scope for retrieval. The local index supports text matching and can add semantic matches when embeddings are available. Atlas uses selected passages and project records to assemble context. The source remains available for checking the answer. A connected assistant can receive the selected text, so running the index locally does not make all reasoning local.
 
 The demo takes a shorter path that can be inspected end to end.

@@ -1,5 +1,6 @@
 """Load the fixed public snapshot and validate the full graph before scoping it."""
 
+import hashlib
 import json
 from dataclasses import dataclass
 from pathlib import Path
@@ -56,3 +57,10 @@ def project_notes(notes: Iterable[Note], project: str) -> dict[str, Note]:
     if not selected:
         raise ValueError(f"Unknown project: {project}")
     return selected
+
+
+def revision(notes: Iterable[Note]) -> str:
+    """Identify source content independently of file order or export formatting."""
+    rows = [(n.id, n.project, n.title, n.text, sorted(n.links)) for n in notes]
+    encoded = json.dumps(sorted(rows), ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
