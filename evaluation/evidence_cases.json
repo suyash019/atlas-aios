@@ -1,0 +1,18 @@
+[
+  {"projects":["Bike demand"],"query":"How many bikes did the west rack report?","expected":["b09-daily"]},
+  {"projects":["Bike demand"],"query":"How much did the west rack controller cost?","expected":[]},
+  {"projects":["Bike demand"],"query":"Which probe should the six-sensor pilot poll?","expected":["b07-decision"]},
+  {"projects":["Bike demand"],"query":"What serial number identifies the sheltered probe?","expected":[]},
+  {"projects":["Vision lab"],"query":"How far did the lamp move when the scratch vanished?","expected":["v01-daily"]},
+  {"projects":["Vision lab"],"query":"How much power did the lamp consume when the scratch vanished?","expected":[]},
+  {"projects":["Vision lab"],"query":"What happened to the fine line in the coarse patch view?","expected":["v06-daily"]},
+  {"projects":["Vision lab"],"query":"Which supplier manufactured the lamp used for the apparent scratch?","expected":[]},
+  {"projects":["Queue pilot"],"query":"What did undo remove along with the suggested part number?","expected":["q03-daily"]},
+  {"projects":["Queue pilot"],"query":"How much was the discount removed by undo in dollars?","expected":[]},
+  {"projects":["Queue pilot"],"query":"How many completed estimates reached the desk in the same minute?","expected":["q08-daily"]},
+  {"projects":["Queue pilot"],"query":"What is the street address of the estimates desk?","expected":[]},
+  {"projects":["Signal desk"],"query":"Which channel jumped after the unit label disappeared?","expected":["s06-daily"]},
+  {"projects":["Signal desk"],"query":"What is the serial number of the outdoor channel sensor?","expected":[]},
+  {"projects":["Signal desk"],"query":"What happened to the median after an implausible reading?","expected":["s07-daily"]},
+  {"projects":["Signal desk"],"query":"How much was the operator paid to inspect the implausible reading?","expected":[]}
+]

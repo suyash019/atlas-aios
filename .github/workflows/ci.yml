@@ -26,6 +26,7 @@ jobs:
         run: |
           python -B -m evaluation.workspace --split dev --check > /dev/null
           python -B -m evaluation.workspace --split test --check > /dev/null
+          python -B -m evaluation.workspace --split test --guarded > /dev/null
       - name: Check both installed commands outside the checkout
         if: matrix.python == '3.12'
         run: |
@@ -35,6 +36,8 @@ jobs:
           export HOME
           atlas-search --project "Bike demand" "rainy mornings" --json
           atlas-workspace init "$HOME/sample"
+          atlas-workspace worker "$HOME/sample" --json
+          atlas-workspace brief "$HOME/sample" --project "Bike demand" "How many bikes did the west rack report?" --json
           atlas-workspace search "$HOME/sample" --project "Bike demand" "Lasso" --json
 
   semantic:
@@ -59,6 +62,9 @@ jobs:
         run: |
           python -B -m evaluation.workspace --split dev --check --model "$RUNNER_TEMP/minilm"
           python -B -m evaluation.workspace --split test --check --model "$RUNNER_TEMP/minilm"
+          for split in dev test pairs; do
+            python -B -m evaluation.workspace --split "$split" --guarded --model "$RUNNER_TEMP/minilm"
+          done
 
   workspace:
     runs-on: ubuntu-24.04

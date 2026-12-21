@@ -3,14 +3,15 @@
 import argparse
 import json
 import sqlite3
+import sys
 from pathlib import Path
 
-from . import decisions, tasks, vault
+from . import decisions, ollama, tasks, vault, worker
 from .embeddings import Encoder, setup
 from .routing import Recorder, route
 from .scope import Scope
 from .search import Search
-from .store import create, opened, require_fresh, sync, transaction
+from .store import create, opened, require_fresh, snapshot, sync, transaction
 
 
 def parser():
@@ -31,19 +32,32 @@ def parser():
         "complete",
         "brief",
         "replay",
+        "decide",
+        "worker",
+        "runs",
     ):
         sub = commands.add_parser(name)
         sub.add_argument("root", type=Path)
         sub.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
+        if name == "worker":
+            sub.add_argument("--model", type=Path)
+            sub.add_argument("--watch", type=int, metavar="SECONDS")
         if name == "sync":
             sub.add_argument("--rebuild", action="store_true")
-        if name in ("init", "export", "sync", "setup-model"):
+        if name in ("init", "export", "sync", "setup-model", "worker", "runs"):
             continue
         sub.add_argument("--project", action="append", required=True)
-        if name in ("advance", "resolve", "complete"):
+        if name in ("advance", "resolve", "complete", "decide"):
             sub.add_argument("--write-project", required=True)
-        if name in ("resolve", "complete", "replay"):
+        if name in ("resolve", "complete", "replay", "decide"):
             sub.add_argument("--expect-revision", required=True)
+        if name in ("decide", "resolve", "history"):
+            sub.add_argument("--topic", required=name == "decide")
+        if name == "decide":
+            sub.add_argument("--action", choices=("propose", "correct", "approve"), required=True)
+            sub.add_argument("--source", required=True)
+            sub.add_argument("--choice", required=True)
+            sub.add_argument("--replaces", type=int)
         if name == "resolve":
             for arg in ("conflict", "winner", "reason"):
                 sub.add_argument("--" + arg, required=True)
@@ -56,7 +70,11 @@ def parser():
             sub.add_argument("--limit", type=int, default=3)
             sub.add_argument("--max-bytes", type=int, default=1200)
         if name in ("brief", "replay"):
-            sub.add_argument("--provider", choices=("local", "auto", "simulated"), default="local")
+            sub.add_argument(
+                "--provider", choices=("local", "auto", "simulated", "ollama"), default="local"
+            )
+            sub.add_argument("--llm", metavar="NAME:TAG")
+            sub.add_argument("--stream", action="store_true", help="emit verified claims on stderr")
             sub.add_argument("--simulate-failure", action="store_true")
             sub.add_argument("--cancel", action="store_true")
     return cli
@@ -72,7 +90,19 @@ def execute(args):
         return {"status": "exported"}
     if cmd == "init":
         create(root)
+    if cmd == "worker" and args.watch is not None:
+        if args.watch < 1:
+            raise ValueError("Choose a positive polling interval")
+        with opened(root):
+            pass  # Reject an invalid destination before entering the retry loop.
+        encoder = Encoder(args.model) if args.model else None
+        for line in worker.watch(root, encoder, args.watch):
+            print(json.dumps(line), flush=True)
     with opened(root) as db:
+        if cmd == "worker":
+            return worker.tick(db, root, Encoder(args.model) if args.model else None)
+        if cmd == "runs":
+            return {"runs": worker.log(db)}
         if cmd in ("init", "sync"):
             summary = sync(db, root, getattr(args, "rebuild", False))
             if cmd == "init":
@@ -87,19 +117,45 @@ def execute(args):
         if getattr(args, "cancel", False):
             return {"status": "canceled"}
         encoder = Encoder(args.model) if getattr(args, "method", "bm25") != "bm25" else None
+        generate = cmd in ("brief", "replay") and (
+            args.provider == "ollama" or (args.provider == "auto" and args.llm)
+        )
+        if cmd in ("brief", "replay") and (
+            (args.stream or args.llm) and not generate or (generate and args.simulate_failure)
+        ):
+            raise ValueError(
+                "Use --provider ollama or --provider auto --llm NAME:TAG for live generation"
+            )
         with transaction(db):
             if cmd == "history":
-                return route(db, root, scope, "review")
+                return route(db, root, scope, "review", topic=args.topic)
             if cmd == "tasks":
                 return route(db, root, scope, "tasks")
             require_fresh(db, root, scope)
-            if cmd in ("advance", "resolve", "complete"):
+            if cmd in ("advance", "resolve", "complete", "decide"):
                 project = scope.writer(args.write_project)
+                if cmd == "decide":
+                    return decisions.submit(
+                        db,
+                        project,
+                        args.topic,
+                        args.action,
+                        args.source,
+                        args.choice,
+                        args.expect_revision,
+                        replaces=args.replaces,
+                    )
                 if cmd == "advance":
                     return decisions.advance(db, project)
                 if cmd == "resolve":
                     return decisions.resolve(
-                        db, project, args.conflict, args.winner, args.expect_revision, args.reason
+                        db,
+                        project,
+                        args.conflict,
+                        args.winner,
+                        args.expect_revision,
+                        args.reason,
+                        args.topic or decisions.TOPIC,
                     )
                 return tasks.complete(db, project, args.task, args.expect_revision)
             search = Search(db, scope, encoder)
@@ -115,11 +171,43 @@ def execute(args):
                     scope,
                     cmd,
                     result=result,
-                    mode=args.provider,
+                    mode="local" if generate else args.provider,
                     provider=Recorder(args.simulate_failure),
                 )
-                return dict(reply, revision=search.revision)
-            return result
+                if not generate or reply["status"] != "local":
+                    return dict(reply, revision=search.revision)
+            else:
+                return result
+        # Release the SQLite writer lock before waiting on a model. Recheck
+        # the snapshot before emitting claims or returning the final result.
+        return answer(db, root, scope, args, reply["brief"], search.revision)
+
+
+def answer(db, root, scope, args, payload, revision):
+    def validate():
+        with transaction(db):
+            require_fresh(db, root, scope)
+            if snapshot(db, scope)[1] != revision:
+                raise ValueError("Stale briefing. Refresh the sources.")
+
+    def emit(claim):
+        validate()
+        print(json.dumps({"claim": claim}), file=sys.stderr, flush=True)
+
+    validate()
+    try:
+        response = ollama.generate(
+            args.query,
+            payload,
+            args.llm or ollama.DEFAULT_MODEL,
+            emit=emit if args.stream else None,
+        )
+    except ollama.ProviderError:
+        if args.provider != "auto":
+            raise
+        response = dict(status="local_fallback", brief=payload)
+    validate()
+    return dict(response, revision=revision)
 
 
 def main():
@@ -127,6 +215,9 @@ def main():
     args = cli.parse_args()
     try:
         output = execute(args)
+    except (KeyboardInterrupt, ollama.Canceled):
+        print(json.dumps({"status": "canceled"}))
+        raise SystemExit(130) from None
     except (ValueError, OSError, sqlite3.Error) as error:
         if args.json:
             print(json.dumps({"status": "error", "error": str(error)}))

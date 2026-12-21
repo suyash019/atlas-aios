@@ -124,52 +124,59 @@ def fingerprint(record):
 
 def sync(db, root, rebuild=False):
     with transaction(db):
-        records, broken = read_vault(Path(root) / "vault")
-        if not records:
-            raise ValueError("Refusing an empty import")
-        old = dict(db.execute("SELECT id,digest FROM notes"))
-        new = {r.note.id: fingerprint(r) for r in records}
-        removed = old.keys() - new.keys()
-        changed = {k for k in new if new[k] != old.get(k)}
-        # Keep a generation even through deletion and restoration of identical bytes.
-        for key in sorted(removed | changed):
-            db.execute("INSERT OR IGNORE INTO source_versions VALUES(?,0)", (key,))
-            db.execute("UPDATE source_versions SET generation=generation+1 WHERE id=?", (key,))
-        refresh = new.keys() if rebuild else changed
-        old_edges = {tuple(row) for row in db.execute("SELECT source,target FROM links")}
-        edges = {(r.note.id, target) for r in records for target in r.note.links}
-        db.executemany("DELETE FROM links WHERE source=? AND target=?", sorted(old_edges - edges))
-        db.executemany("DELETE FROM notes WHERE id=?", [(k,) for k in removed | set(refresh)])
-        for r in records:
-            n = r.note
-            if n.id not in refresh:
-                continue
-            db.execute(
-                "INSERT INTO notes VALUES(?,?,?,?,?,?,?,?)",
-                (n.id, n.project, r.kind, r.day, r.alias, n.title, n.text, new[n.id]),
-            )
-            pieces = list(chunks(n.text, 253 - len(n.title.encode())))
-            db.executemany(
-                "INSERT INTO passages VALUES(?,?,?)",
-                [(n.id, offset, text) for offset, text in pieces],
-            )
-            for start, passage in pieces:
-                counts = Counter(tokens(n.title + " " + passage))
-                db.executemany(
-                    "INSERT INTO postings VALUES(?,?,?,?)",
-                    [(n.id, start, word, count) for word, count in counts.items()],
-                )
-        db.executemany("INSERT OR IGNORE INTO links VALUES(?,?)", sorted(edges))
-        db.execute("UPDATE workspace_meta SET sync=sync+1")
-        return dict(
-            notes=len(new),
-            added=sorted(new.keys() - old.keys()),
-            removed=sorted(removed),
-            updated=sorted(changed & old.keys()),
-            reindexed=len(refresh),
-            links_changed=len(edges ^ old_edges),
-            broken=broken,
+        return update_index(db, root, rebuild)
+
+
+def update_index(db, root, rebuild=False):
+    """Refresh inside a caller-owned transaction, optionally alongside worker state."""
+    if not db.in_transaction:
+        raise ValueError("Index updates require a transaction")
+    records, broken = read_vault(Path(root) / "vault")
+    if not records:
+        raise ValueError("Refusing an empty import")
+    old = dict(db.execute("SELECT id,digest FROM notes"))
+    new = {r.note.id: fingerprint(r) for r in records}
+    removed = old.keys() - new.keys()
+    changed = {k for k in new if new[k] != old.get(k)}
+    # Keep a generation even through deletion and restoration of identical bytes.
+    for key in sorted(removed | changed):
+        db.execute("INSERT OR IGNORE INTO source_versions VALUES(?,0)", (key,))
+        db.execute("UPDATE source_versions SET generation=generation+1 WHERE id=?", (key,))
+    refresh = new.keys() if rebuild else changed
+    old_edges = {tuple(row) for row in db.execute("SELECT source,target FROM links")}
+    edges = {(r.note.id, target) for r in records for target in r.note.links}
+    db.executemany("DELETE FROM links WHERE source=? AND target=?", sorted(old_edges - edges))
+    db.executemany("DELETE FROM notes WHERE id=?", [(k,) for k in removed | set(refresh)])
+    for r in records:
+        n = r.note
+        if n.id not in refresh:
+            continue
+        db.execute(
+            "INSERT INTO notes VALUES(?,?,?,?,?,?,?,?)",
+            (n.id, n.project, r.kind, r.day, r.alias, n.title, n.text, new[n.id]),
         )
+        pieces = list(chunks(n.text, 253 - len(n.title.encode())))
+        db.executemany(
+            "INSERT INTO passages VALUES(?,?,?)",
+            [(n.id, offset, text) for offset, text in pieces],
+        )
+        for start, passage in pieces:
+            counts = Counter(tokens(n.title + " " + passage))
+            db.executemany(
+                "INSERT INTO postings VALUES(?,?,?,?)",
+                [(n.id, start, word, count) for word, count in counts.items()],
+            )
+    db.executemany("INSERT OR IGNORE INTO links VALUES(?,?)", sorted(edges))
+    db.execute("UPDATE workspace_meta SET sync=sync+1")
+    return dict(
+        notes=len(new),
+        added=sorted(new.keys() - old.keys()),
+        removed=sorted(removed),
+        updated=sorted(changed & old.keys()),
+        reindexed=len(refresh),
+        links_changed=len(edges ^ old_edges),
+        broken=broken,
+    )
 
 
 def snapshot(db, scope):

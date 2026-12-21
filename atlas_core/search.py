@@ -3,6 +3,7 @@
 from dataclasses import replace
 
 from .context import passage_key
+from .evidence import rerank
 from .retrieval import Index
 from .store import snapshot
 
@@ -45,7 +46,7 @@ class Search:
                 db, {k: self.notes[k[0]].title + "\n" + v for k, v in self.passages.items()}
             )
 
-    def rank(self, query, method="bm25", limit=3, max_bytes=1200, compare=False):
+    def rank(self, query, method="bm25", limit=3, max_bytes=1200, compare=False, *, guarded=True):
         if (
             method not in ("bm25", "semantic", "hybrid")
             or limit < 1
@@ -78,6 +79,9 @@ class Search:
         else:
             scores = raw if method == "bm25" else dense
 
+        missing_field = None
+        if guarded:
+            scores, missing_field = rerank(self.index, query, self.passages, scores)
         ranked = list(rank_table(scores))
         primary = ranked[0] if ranked else None
         neighbors = self.notes[primary[0]].links if primary else ()
@@ -136,11 +140,14 @@ class Search:
             )
         missing = sorted(set(self.scope.projects) - {s["project"] for s in sources})
         status = "ok" if sources else ("budget_too_small" if ranked else "no_match")
+        if missing_field:
+            status = "insufficient_evidence"
         if compare and sources and missing:
             status = "incomplete_comparison"
         return dict(
             status=status,
             method=method,
+            missing_field=missing_field,
             projects=list(self.scope.projects),
             revision=self.revision,
             missing_projects=missing,

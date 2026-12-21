@@ -19,6 +19,9 @@ It covers conflict review, dependent tasks, multi-project evidence and optional
 local embeddings. See the [retrieval comparison](../evaluation/WORKSPACE_RESULTS.md)
 for measured results and failure cases.
 
+[Run the assistant](../docs/assistant.md) to stream cited answers from a local
+model, review decisions in any fictional project and watch for changed evidence.
+
 ## Inspect a selection
 
 ```sh

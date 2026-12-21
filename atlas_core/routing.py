@@ -1,6 +1,6 @@
 """Local routing with an inspectable simulation boundary. No network calls."""
 
-from .decisions import PILOT, STEPS, history
+from .decisions import PILOT, STEPS, TOPIC, history, topics
 from .store import require_fresh, snapshot
 from .tasks import schedule
 
@@ -17,11 +17,19 @@ class Recorder:
         return {"received": payload}
 
 
-def route(db, root, scope, operation, *, result=None, provider=None, mode="auto", cancel=False):
+def route(
+    db, root, scope, operation, *, result=None, provider=None, mode="auto", cancel=False, topic=None
+):
     if cancel:
         return {"status": "canceled"}
+    if topic is not None and operation != "review":
+        raise ValueError("Topic filtering is only available for history")
     require_fresh(db, root, scope)
-    states = [history(db, p) for p in scope.projects]
+    states = [
+        history(db, p, t)
+        for p in scope.projects
+        for t in ([topic] if topic else topics(db, p) or [TOPIC])
+    ]
     if operation == "review":
         return {"decisions": states}
     if operation == "tasks":
@@ -37,13 +45,21 @@ def route(db, root, scope, operation, *, result=None, provider=None, mode="auto"
     if any(s["status"] in ("conflict", "needs_review", "missing_source") for s in states):
         return {"status": "review_required"}
     if result["status"] != "ok":
-        return {"status": result["status"]}
+        reply = {"status": result["status"]}
+        if result.get("missing_field"):
+            reply["missing_field"] = result["missing_field"]
+        return reply
     # Search may surface historical material. A briefing may not present
     # a competing or not-yet-approved sign-off as the active decision.
     excluded = set()
     for state in states:
         excluded.update(k for k in state["choices"] if k != state["source"])
-        if state["project"] == PILOT:
+        excluded.update(
+            e["source"]
+            for e in state["events"]
+            if e["action"] in ("propose", "correct") and e["source"] != state["source"]
+        )
+        if state["project"] == PILOT and state["topic"] == TOPIC:
             excluded.update(
                 k for action, k, _ in STEPS if action == "approve" and k != state["source"]
             )
@@ -67,7 +83,7 @@ def route(db, root, scope, operation, *, result=None, provider=None, mode="auto"
         "decisions": [
             dict(project=s["project"], decision=s["current"], source=s["source"])
             for s in states
-            if s["current"]
+            if s["current"] and any(n["id"] == s["source"] for n in permitted)
         ],
     }
     if mode == "local":

@@ -1,6 +1,6 @@
 # Inside Atlas
 
-[Back to the tour](../README.md) · [Run the Python workspace](workspace.md)
+[Back to the tour](../README.md) · [Run the Python workspace](workspace.md) · [Try local generation](assistant.md)
 
 ## Why keep memory with the project?
 

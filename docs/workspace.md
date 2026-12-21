@@ -4,6 +4,10 @@ Start in the repository root with Python 3.9 or newer. The four projects,
 300 notes and review events are fictional. The base commands work offline.
 The [original 80-note search](../atlas_core/USAGE.md) still runs separately.
 
+For local answer generation, custom decision topics and the refresh worker,
+see [Run the Python assistant](assistant.md). The [evidence checks](../evaluation/EVIDENCE.md)
+explain when a question is declined before generation.
+
 ## Follow one decision from evidence to action
 
 Use one Bash shell for these examples. Each invocation reopens the workspace.
@@ -99,8 +103,8 @@ A match can still be irrelevant. See the [measured failures](../evaluation/WORKS
 
 `--provider auto --simulate-failure` returns a labeled local fallback.
 An explicitly selected simulated provider reports failure instead. `--cancel`
-skips the handoff. The recorder runs in memory. There is no live assistant,
-speech capture, external delivery or calendar integration.
+skips the handoff. The recorder runs in memory. The optional Ollama provider runs separately.
+These commands have no speech capture, external delivery or calendar integration.
 
 ## Inspect or edit the synthetic notes
 
@@ -122,8 +126,8 @@ and keep all edits fictional.
   changed notes and updates edges in a single transaction. Citation offsets
   count characters in the parsed body, excluding the header and links.
 - [The pilot](../atlas_core/decisions.py) supplies a scripted conflict in Bike
-  demand. Other projects have searchable project records and tasks. The
-  program does not infer new decision events from free text.
+  demand. All four projects support custom decision topics. Only explicit
+  actions can approve a choice.
 
 ## Try real local embeddings
 

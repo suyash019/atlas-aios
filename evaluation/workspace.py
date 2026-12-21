@@ -78,9 +78,13 @@ def summary(rows):
     )
 
 
-def run(db, split, encoder=None):
+def run(db, split, encoder=None, guarded=False):
     owners = dict(db.execute("SELECT id,project FROM notes"))
-    cases = load(split, owners)
+    cases = (
+        json.loads(CASES.with_name("evidence_cases.json").read_text(encoding="utf-8"))
+        if split == "pairs"
+        else load(split, owners)
+    )
     rows = defaultdict(list)
     indices = {}
     started = perf_counter()
@@ -94,12 +98,15 @@ def run(db, split, encoder=None):
         index = indices[Scope(tuple(case["projects"]))]
         for method in methods:
             started = perf_counter()
-            result = index.rank(case["query"], method, compare=len(case["projects"]) > 1)
+            result = index.rank(
+                case["query"], method, compare=len(case["projects"]) > 1, guarded=guarded
+            )
             elapsed = (perf_counter() - started) * 1000
             row = grade(case, result, owners)
             rows[method].append(dict(row, ms=elapsed))
     return dict(
         split=split,
+        guarded=guarded,
         cases=len(cases),
         model=REVISION if encoder else None,
         semantic="measured" if encoder else "skipped (no model requested)",
@@ -113,10 +120,17 @@ def run(db, split, encoder=None):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--split", choices=("dev", "test"), default="dev")
+    cli.add_argument("--split", choices=("dev", "test", "pairs"), default="dev")
     cli.add_argument("--model", type=Path, help="require local semantic and hybrid runs")
     cli.add_argument("--check", action="store_true")
+    cli.add_argument(
+        "--guarded",
+        action="store_true",
+        help="evaluate current evidence checks instead of the original ranker",
+    )
     args = cli.parse_args()
+    if args.check and (args.guarded or args.split == "pairs"):
+        cli.error("--check verifies the frozen dev/test baseline only")
     started = perf_counter()
     encoder = Encoder(args.model) if args.model else None
     load_time = perf_counter() - started
@@ -128,7 +142,7 @@ def main():
             sync(db, root)
             setup = perf_counter() - started
             with transaction(db):
-                report = run(db, args.split, encoder)
+                report = run(db, args.split, encoder, args.guarded)
     if args.check:
         expected = json.loads(CASES.with_name("workspace_baseline.json").read_text())[args.split]
         actual = dict(
