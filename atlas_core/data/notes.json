@@ -1,0 +1,886 @@
+[
+  {
+    "id": "split",
+    "project": "Bike demand",
+    "title": "Time-based validation",
+    "text": "A forecast should see only what was known at prediction time. Train on weeks 1 to 6, tune on week 7 and reserve week 8 for one final check. Fit scaling inside each training window.",
+    "links": [
+      "baseline",
+      "drift",
+      "stability",
+      "lag",
+      "switchtest",
+      "elastic",
+      "groups"
+    ]
+  },
+  {
+    "id": "baseline",
+    "project": "Bike demand",
+    "title": "The Lasso baseline",
+    "text": "The bike team has 48 candidate features and only eight weeks of observations. Start with standardized predictors and an L1 penalty. It can zero out weak coefficients and gives the team a compact benchmark.",
+    "links": [
+      "lasso",
+      "overfit",
+      "comparison",
+      "split",
+      "season",
+      "units"
+    ]
+  },
+  {
+    "id": "comparison",
+    "project": "Bike demand",
+    "title": "Model comparison",
+    "text": "On the synthetic validation week, mean absolute error was 8.4 bikes per hour for the seasonal rule, 6.1 for Lasso and 6.4 for a small neural network. Keep Lasso for the pilot and check rainy hours separately.",
+    "links": [
+      "mae",
+      "slices",
+      "baseline",
+      "dispatch",
+      "weighted"
+    ]
+  },
+  {
+    "id": "lasso",
+    "project": "Bike demand",
+    "title": "Lasso and subset selection",
+    "text": "Best subset limits the number of active predictors directly. Lasso penalizes their total absolute weight. When temperature and apparent temperature move together, the chosen feature can change across folds.",
+    "links": [
+      "stability",
+      "baseline",
+      "sparse",
+      "ridge"
+    ]
+  },
+  {
+    "id": "mae",
+    "project": "Bike demand",
+    "title": "Cost of a missed rental",
+    "text": "An error of 4 and an error of 10 yield a mean absolute error of 7 bikes. That unit is easy for dispatchers to use, but it hides which stations were short.",
+    "links": [
+      "slices",
+      "comparison",
+      "quantile"
+    ]
+  },
+  {
+    "id": "slices",
+    "project": "Bike demand",
+    "title": "Rainy-hour audit",
+    "text": "Group residuals by rain status. Check the sample count before comparing errors. A forecast that looks good overall can still fail on the wet morning commute.",
+    "links": [
+      "robust",
+      "comparison",
+      "mae",
+      "rain"
+    ]
+  },
+  {
+    "id": "stability",
+    "project": "Bike demand",
+    "title": "Feature stability",
+    "text": "Repeat selection on rolling windows. If nearby stations swap rank across weeks, compare the group contribution before removing any one station.",
+    "links": [
+      "split",
+      "lasso",
+      "blocks",
+      "ridge"
+    ]
+  },
+  {
+    "id": "lag",
+    "project": "Bike demand",
+    "title": "Lag features",
+    "text": "For a next-hour prediction, use the last closed hour and the same hour last week. Never include a count that is still being collected.",
+    "links": [
+      "split",
+      "dispatch",
+      "season",
+      "weather",
+      "holiday",
+      "missing"
+    ]
+  },
+  {
+    "id": "dispatch",
+    "project": "Bike demand",
+    "title": "Rebalancing threshold",
+    "text": "A 12-bike shortfall is worth sending a van only if another station has spare capacity. Score the policy separately from forecast accuracy.",
+    "links": [
+      "comparison",
+      "lag",
+      "switchtest",
+      "quantile",
+      "censor"
+    ]
+  },
+  {
+    "id": "season",
+    "project": "Bike demand",
+    "title": "Seasonal reference",
+    "text": "The first benchmark copies the count for the same weekday and hour from last week. It costs almost nothing to compute and gives a meaningful comparison.",
+    "links": [
+      "baseline",
+      "lag",
+      "holiday",
+      "pool"
+    ]
+  },
+  {
+    "id": "rain",
+    "project": "Bike demand",
+    "title": "Rain changes the ranking",
+    "text": "Across 24 rainy hours, Lasso missed by 10 bikes per hour on average. The neural network missed by 7. Both predictions were scored on the same station totals.",
+    "links": [
+      "slices",
+      "weather",
+      "dry",
+      "weighted",
+      "sample"
+    ]
+  },
+  {
+    "id": "dry",
+    "project": "Bike demand",
+    "title": "The other 144 hours",
+    "text": "In dry weather, Lasso averaged 5.45 bikes of error per hour and the network averaged 6.30. Dry hours account for six out of every seven validation observations.",
+    "links": [
+      "rain",
+      "weighted"
+    ]
+  },
+  {
+    "id": "weighted",
+    "project": "Bike demand",
+    "title": "Rebuilding the weekly score",
+    "text": "Combine the slices by hour count. For Lasso, (144 × 5.45 + 24 × 10) / 168 = 6.1. For the network, (144 × 6.3 + 24 × 7) / 168 = 6.4.",
+    "links": [
+      "comparison",
+      "rain",
+      "dry"
+    ]
+  },
+  {
+    "id": "weather",
+    "project": "Bike demand",
+    "title": "What was known at dispatch?",
+    "text": "Use the rain forecast available at dispatch time when choosing a model. Observed rain is useful for scoring a slice afterward, but it leaks future information into a routing rule.",
+    "links": [
+      "lag",
+      "switchtest",
+      "rain"
+    ]
+  },
+  {
+    "id": "switchtest",
+    "project": "Bike demand",
+    "title": "Test the weather rule",
+    "text": "Freeze two policies before the final week. Compare always using Lasso with switching to the network when rain is forecast. Include false alarms and missed showers in the score.",
+    "links": [
+      "split",
+      "dispatch",
+      "weather"
+    ]
+  },
+  {
+    "id": "sample",
+    "project": "Bike demand",
+    "title": "Uncertainty in a storm",
+    "text": "The 24 rainy hours include all times of day. Morning errors have not been scored separately. These observations could come from just two storms. Check errors across multiple storm systems before treating the difference as stable.",
+    "links": [
+      "rain",
+      "blocks"
+    ]
+  },
+  {
+    "id": "blocks",
+    "project": "Bike demand",
+    "title": "Block bootstrap",
+    "text": "Resample whole weather episodes together. A sample of independent hours would discard the dependence between adjacent observations in a long storm.",
+    "links": [
+      "stability",
+      "sample"
+    ]
+  },
+  {
+    "id": "sparse",
+    "project": "Bike demand",
+    "title": "A feature budget",
+    "text": "A station display can poll only six sensors. A cardinality constraint expresses that limit directly. An L1 penalty may leave more than six coefficients active.",
+    "links": [
+      "lasso"
+    ]
+  },
+  {
+    "id": "ridge",
+    "project": "Bike demand",
+    "title": "Correlated predictors",
+    "text": "Temperature and apparent temperature move together. Ridge regression can share their weight, while a sparse fit may concentrate most of it on one column.",
+    "links": [
+      "lasso",
+      "stability",
+      "elastic",
+      "pool"
+    ]
+  },
+  {
+    "id": "elastic",
+    "project": "Bike demand",
+    "title": "Elastic net",
+    "text": "Combine absolute and squared penalties to keep some sparsity while stabilizing groups of correlated inputs. Tune the mixing ratio inside the training period.",
+    "links": [
+      "ridge",
+      "split",
+      "units"
+    ]
+  },
+  {
+    "id": "quantile",
+    "project": "Bike demand",
+    "title": "Stocking for the upper tail",
+    "text": "If shortages are more costly than idle bikes, estimate a high conditional quantile. Check how often demand exceeds it on unseen days.",
+    "links": [
+      "dispatch",
+      "mae"
+    ]
+  },
+  {
+    "id": "censor",
+    "project": "Bike demand",
+    "title": "Empty docks hide demand",
+    "text": "A station that ran out of bikes at noon recorded no afternoon rentals. Treating those zeros as low demand would reinforce the shortage.",
+    "links": [
+      "missing",
+      "dispatch"
+    ]
+  },
+  {
+    "id": "holiday",
+    "project": "Bike demand",
+    "title": "Holiday features",
+    "text": "Encode public holidays with a calendar that was available at prediction time. Keep a separate flag for a last-minute closure announced after dispatch.",
+    "links": [
+      "lag",
+      "season"
+    ]
+  },
+  {
+    "id": "pool",
+    "project": "Bike demand",
+    "title": "Sharing station history",
+    "text": "New stations have few observations. Start with a neighborhood forecast and allow a station-specific adjustment to grow as local data arrives.",
+    "links": [
+      "season",
+      "ridge"
+    ]
+  },
+  {
+    "id": "units",
+    "project": "Bike demand",
+    "title": "Units before optimization",
+    "text": "Scaling a column changes the cost of its coefficient under a penalty. Standardize continuous predictors using training statistics and save those values for inference.",
+    "links": [
+      "baseline",
+      "elastic"
+    ]
+  },
+  {
+    "id": "overfit",
+    "project": "Vision lab",
+    "title": "Reading learning curves",
+    "text": "Training loss fell from 0.41 to 0.13 while validation loss rose after epoch 9. Save the best validation checkpoint and check whether near-duplicate frames cross the split.",
+    "links": [
+      "groups",
+      "augment",
+      "baseline",
+      "dropout",
+      "steps"
+    ]
+  },
+  {
+    "id": "groups",
+    "project": "Vision lab",
+    "title": "Split by component",
+    "text": "Ten photos of the same scratched part are related examples. Keep all ten in one fold so validation measures performance on new parts.",
+    "links": [
+      "split",
+      "overfit",
+      "augment",
+      "recall",
+      "cam",
+      "transfer"
+    ]
+  },
+  {
+    "id": "backprop",
+    "project": "Vision lab",
+    "title": "Backpropagation",
+    "text": "A weight influences the loss through intermediate activations. Starting at the loss, multiply the upstream derivative by each local derivative and add contributions where paths meet.",
+    "links": [
+      "relu",
+      "finite",
+      "filters",
+      "chain"
+    ]
+  },
+  {
+    "id": "relu",
+    "project": "Vision lab",
+    "title": "ReLU activations",
+    "text": "A unit with preactivation −2 returns zero and carries no gradient through that branch. A unit at 3 passes both the value and the upstream gradient.",
+    "links": [
+      "filters",
+      "backprop",
+      "chain"
+    ]
+  },
+  {
+    "id": "filters",
+    "project": "Vision lab",
+    "title": "Convolutional filters",
+    "text": "A shared 3 × 3 kernel responds to a small pattern at many positions. Each patch contributes to the gradient of the same weights.",
+    "links": [
+      "backprop",
+      "augment",
+      "relu",
+      "patches"
+    ]
+  },
+  {
+    "id": "finite",
+    "project": "Vision lab",
+    "title": "Gradient check",
+    "text": "Perturb one weight up and down by a small step. Compare the centered difference with the analytic derivative, away from activation kinks.",
+    "links": [
+      "backprop",
+      "steps"
+    ]
+  },
+  {
+    "id": "augment",
+    "project": "Vision lab",
+    "title": "Augmentation limits",
+    "text": "Small shifts model camera movement. Flipping the embossed part number creates examples that the production camera will never see.",
+    "links": [
+      "groups",
+      "overfit",
+      "filters",
+      "cam"
+    ]
+  },
+  {
+    "id": "threshold",
+    "project": "Vision lab",
+    "title": "Choosing a threshold",
+    "text": "Lowering the defect threshold catches more true defects and sends more parts to manual inspection. Choose a point that fits the review budget.",
+    "links": [
+      "cost",
+      "recall",
+      "loss",
+      "precision"
+    ]
+  },
+  {
+    "id": "recall",
+    "project": "Vision lab",
+    "title": "False negatives",
+    "text": "A sample with 18 detected defects and two missed defects has recall of 90%. Keep the denominator visible when sample sizes are small.",
+    "links": [
+      "threshold",
+      "groups",
+      "imbalance"
+    ]
+  },
+  {
+    "id": "attention",
+    "project": "Vision lab",
+    "title": "Attention over image patches",
+    "text": "Each patch contributes a key and a value. A query scores the keys, and softmax turns those scores into weights for combining values.",
+    "links": [
+      "patches",
+      "softmax",
+      "position"
+    ]
+  },
+  {
+    "id": "patches",
+    "project": "Vision lab",
+    "title": "Patch count and resolution",
+    "text": "A 224 by 224 image split into 16 by 16 blocks gives 196 tokens before any special tokens. Halving the patch width quadruples that count.",
+    "links": [
+      "filters",
+      "attention"
+    ]
+  },
+  {
+    "id": "position",
+    "project": "Vision lab",
+    "title": "Why position matters",
+    "text": "If two patches trade places, attention without positional information cannot infer their original locations from order alone. Add position features before comparing surface regions.",
+    "links": [
+      "attention"
+    ]
+  },
+  {
+    "id": "softmax",
+    "project": "Vision lab",
+    "title": "Stable softmax",
+    "text": "Subtract the largest logit before exponentiation. The common factor cancels when dividing by the sum and keeps the largest exponent at zero.",
+    "links": [
+      "loss",
+      "attention"
+    ]
+  },
+  {
+    "id": "loss",
+    "project": "Vision lab",
+    "title": "Cross-entropy",
+    "text": "For a scratched part, increasing the probability assigned to the correct class from 0.2 to 0.8 lowers its negative log loss from about 1.61 to 0.22.",
+    "links": [
+      "threshold",
+      "softmax",
+      "calibration"
+    ]
+  },
+  {
+    "id": "chain",
+    "project": "Vision lab",
+    "title": "The chain rule in one unit",
+    "text": "With input 2 and a positive ReLU output, an upstream gradient of 4 becomes a weight gradient of 8. Changing the sign of the preactivation can shut that path off.",
+    "links": [
+      "relu",
+      "backprop",
+      "jacobian"
+    ]
+  },
+  {
+    "id": "jacobian",
+    "project": "Vision lab",
+    "title": "Vector gradients",
+    "text": "Reverse mode multiplies an upstream vector by a local Jacobian without materializing the full derivative matrix. This is useful when many weights feed one loss.",
+    "links": [
+      "chain",
+      "resnet"
+    ]
+  },
+  {
+    "id": "resnet",
+    "project": "Vision lab",
+    "title": "Identity shortcuts",
+    "text": "For a block that returns x + F(x), the derivative includes a direct path through x. Even when the residual branch contributes little, the shortcut can carry a gradient.",
+    "links": [
+      "jacobian"
+    ]
+  },
+  {
+    "id": "dropout",
+    "project": "Vision lab",
+    "title": "Dropout at evaluation",
+    "text": "Inverted dropout rescales active units during training. In evaluation mode the full layer runs without random masking, so the same photo should give repeatable logits.",
+    "links": [
+      "overfit",
+      "batch"
+    ]
+  },
+  {
+    "id": "batch",
+    "project": "Vision lab",
+    "title": "Batch normalization",
+    "text": "During training a layer tracks activation statistics. When scoring one camera frame, use the stored estimates and check that evaluation mode is enabled.",
+    "links": [
+      "dropout"
+    ]
+  },
+  {
+    "id": "steps",
+    "project": "Vision lab",
+    "title": "Learning rate sweep",
+    "text": "Train identical initial weights at several step sizes. Watch for divergence early and compare validation loss after the same number of updates.",
+    "links": [
+      "finite",
+      "overfit",
+      "transfer"
+    ]
+  },
+  {
+    "id": "imbalance",
+    "project": "Vision lab",
+    "title": "Accuracy under imbalance",
+    "text": "Only 12 of 600 parts have visible damage. Predicting clean for every part would score 98% accuracy and miss every damaged part.",
+    "links": [
+      "recall",
+      "precision"
+    ]
+  },
+  {
+    "id": "precision",
+    "project": "Vision lab",
+    "title": "Inspection precision",
+    "text": "If 15 items are flagged and 9 are defective, precision is 60%. The other six consume inspection time even though they are sound.",
+    "links": [
+      "threshold",
+      "imbalance",
+      "calibration"
+    ]
+  },
+  {
+    "id": "calibration",
+    "project": "Vision lab",
+    "title": "Confidence calibration",
+    "text": "Among images scored near 0.8, check whether roughly four in five are actually defective. Calibrate on held-out examples before treating scores as probabilities.",
+    "links": [
+      "precision",
+      "loss"
+    ]
+  },
+  {
+    "id": "cam",
+    "project": "Vision lab",
+    "title": "Separating scratches from glare",
+    "text": "Capture the same component under two lamp positions. If the predicted scratch moves with the reflection, inspect the lighting before adding more model layers.",
+    "links": [
+      "groups",
+      "augment"
+    ]
+  },
+  {
+    "id": "transfer",
+    "project": "Vision lab",
+    "title": "A frozen backbone",
+    "text": "Freeze the feature extractor and train only a small classification head first. Compare with partial fine-tuning using the same component-level split.",
+    "links": [
+      "groups",
+      "steps"
+    ]
+  },
+  {
+    "id": "trial",
+    "project": "Queue pilot",
+    "title": "One-shop pilot",
+    "text": "Run the new form with one mechanic for five estimates. Track repeated fields and elapsed time before deciding whether to expand.",
+    "links": [
+      "friction",
+      "metric",
+      "handoff",
+      "timing"
+    ]
+  },
+  {
+    "id": "friction",
+    "project": "Queue pilot",
+    "title": "Intake observation",
+    "text": "The service desk records the bike model on paper and enters it again for the estimate. The mechanic already has a ticket number that could link the two steps.",
+    "links": [
+      "handoff",
+      "trial",
+      "interview",
+      "shadow"
+    ]
+  },
+  {
+    "id": "handoff",
+    "project": "Queue pilot",
+    "title": "Prototype decision",
+    "text": "Prefill the estimate from the intake ticket. Show the original entry beside any edited field so the mechanic can catch an incorrect match.",
+    "links": [
+      "trial",
+      "friction",
+      "rollout",
+      "rework",
+      "handover",
+      "undo"
+    ]
+  },
+  {
+    "id": "metric",
+    "project": "Queue pilot",
+    "title": "Success criterion",
+    "text": "The pilot succeeds if a mechanic retypes fewer fields without increasing correction requests. A small trial can expose friction but cannot estimate a rollout effect.",
+    "links": [
+      "cost",
+      "trial",
+      "rollout",
+      "timing",
+      "cohort"
+    ]
+  },
+  {
+    "id": "cost",
+    "project": "Queue pilot",
+    "title": "Review budget",
+    "text": "Each extra manual check takes two minutes. Ten checks use 20 minutes of a half-hour review slot before rework.",
+    "links": [
+      "threshold",
+      "metric"
+    ]
+  },
+  {
+    "id": "interview",
+    "project": "Queue pilot",
+    "title": "Interview guide",
+    "text": "Ask the mechanic to walk through the last estimate they corrected. Record where the first mistake entered the process.",
+    "links": [
+      "friction"
+    ]
+  },
+  {
+    "id": "rollout",
+    "project": "Queue pilot",
+    "title": "Expansion gate",
+    "text": "Collect five more observations if correction rates are ambiguous. Expand to a second shop only after the form handles a shared ticket.",
+    "links": [
+      "metric",
+      "handoff",
+      "scope"
+    ]
+  },
+  {
+    "id": "timing",
+    "project": "Queue pilot",
+    "title": "Time to approval",
+    "text": "Start the timer when the mechanic opens the intake ticket. Stop it at approval. Report time spent waiting for a customer separately from time spent entering data.",
+    "links": [
+      "trial",
+      "metric",
+      "rework",
+      "wait"
+    ]
+  },
+  {
+    "id": "rework",
+    "project": "Queue pilot",
+    "title": "A correction counter",
+    "text": "Count edits made after approval separately from fixes made during entry. This distinguishes avoidable rework from normal form completion.",
+    "links": [
+      "handoff",
+      "timing",
+      "cohort"
+    ]
+  },
+  {
+    "id": "handover",
+    "project": "Queue pilot",
+    "title": "Two mechanics, one ticket",
+    "text": "A second mechanic opens an old estimate while the first changes the part count. Show the saved revision before accepting another update.",
+    "links": [
+      "handoff",
+      "dedup"
+    ]
+  },
+  {
+    "id": "undo",
+    "project": "Queue pilot",
+    "title": "Recovering from a bad match",
+    "text": "An intake ticket may be attached to the wrong bike. Offer a way to undo prefill and preserve manual edits for review.",
+    "links": [
+      "handoff",
+      "scope"
+    ]
+  },
+  {
+    "id": "shadow",
+    "project": "Queue pilot",
+    "title": "Observe before changing the form",
+    "text": "Watch one ordinary repair without prompting the mechanic. Mark every time information is copied between paper, the intake screen and the estimate.",
+    "links": [
+      "friction"
+    ]
+  },
+  {
+    "id": "wait",
+    "project": "Queue pilot",
+    "title": "The queue behind the desk",
+    "text": "At six arrivals per hour and an average stay of twenty minutes, a stable system holds two jobs on average. The peak queue can still exceed that figure.",
+    "links": [
+      "timing"
+    ]
+  },
+  {
+    "id": "scope",
+    "project": "Queue pilot",
+    "title": "Pilot boundaries",
+    "text": "The first trial covers single-bike estimates only. Test group bookings separately because several bikes can share the same phone number.",
+    "links": [
+      "rollout",
+      "undo"
+    ]
+  },
+  {
+    "id": "cohort",
+    "project": "Queue pilot",
+    "title": "Compare like with like",
+    "text": "Separate first-time repairs from repeat service before comparing form times. A shift toward repeat jobs could make a slow form look fast.",
+    "links": [
+      "rework",
+      "metric"
+    ]
+  },
+  {
+    "id": "drift",
+    "project": "Signal desk",
+    "title": "Signal drift",
+    "text": "A changed sensor offset can look like a real increase in demand. Compare the last seven daily medians with a reference week and inspect installation logs.",
+    "links": [
+      "median",
+      "missing",
+      "split",
+      "robust",
+      "replay"
+    ]
+  },
+  {
+    "id": "median",
+    "project": "Signal desk",
+    "title": "Rolling median",
+    "text": "A single spike can move an average far from most observations. The median of 11, 12, 12, 13 and 96 is 12.",
+    "links": [
+      "robust",
+      "drift",
+      "alerts",
+      "scale"
+    ]
+  },
+  {
+    "id": "robust",
+    "project": "Signal desk",
+    "title": "Robust regression",
+    "text": "A squared loss assigns larger influence to extreme residuals. Huber loss grows linearly beyond a threshold, which tempers that influence without dropping observations.",
+    "links": [
+      "drift",
+      "slices",
+      "median",
+      "scale"
+    ]
+  },
+  {
+    "id": "missing",
+    "project": "Signal desk",
+    "title": "Missing readings",
+    "text": "A missing hour is different from an observed zero. Preserve a missingness flag and report coverage beside each daily aggregate.",
+    "links": [
+      "lag",
+      "censor",
+      "drift",
+      "dedup",
+      "schema",
+      "fresh"
+    ]
+  },
+  {
+    "id": "replay",
+    "project": "Signal desk",
+    "title": "Event replay",
+    "text": "Inject a missing hour, a short spike and a sustained offset. The pipeline should distinguish data gaps from a persistent shift.",
+    "links": [
+      "drift",
+      "dedup",
+      "alerts",
+      "watermark",
+      "version"
+    ]
+  },
+  {
+    "id": "dedup",
+    "project": "Signal desk",
+    "title": "Idempotent updates",
+    "text": "Use station, sensor and timestamp as a composite key. Replaying a batch should leave the number of readings unchanged.",
+    "links": [
+      "missing",
+      "handover",
+      "replay",
+      "zone"
+    ]
+  },
+  {
+    "id": "alerts",
+    "project": "Signal desk",
+    "title": "Alert policy",
+    "text": "Page only after three consecutive abnormal intervals. Put isolated spikes in the daily digest with the raw time window attached.",
+    "links": [
+      "replay",
+      "median",
+      "fresh",
+      "cooldown"
+    ]
+  },
+  {
+    "id": "watermark",
+    "project": "Signal desk",
+    "title": "Late arrivals",
+    "text": "A sensor uploaded the 09:00 batch at 09:17. Recompute the affected window by event time and record when the correction became visible.",
+    "links": [
+      "replay",
+      "zone"
+    ]
+  },
+  {
+    "id": "zone",
+    "project": "Signal desk",
+    "title": "Repeated clock hours",
+    "text": "Store timestamps with an explicit offset. During the autumn clock change, two distinct readings can share the same local hour label.",
+    "links": [
+      "dedup",
+      "watermark"
+    ]
+  },
+  {
+    "id": "schema",
+    "project": "Signal desk",
+    "title": "Schema changes",
+    "text": "A firmware update renamed the temperature field. Reject unknown versions into a review queue instead of quietly filling missing columns with zeros.",
+    "links": [
+      "missing",
+      "version"
+    ]
+  },
+  {
+    "id": "scale",
+    "project": "Signal desk",
+    "title": "Median absolute deviation",
+    "text": "For readings 10, 11, 12, 13 and 96, the median is 12 and the median absolute deviation is 1. Flag the last value for investigation.",
+    "links": [
+      "median",
+      "robust"
+    ]
+  },
+  {
+    "id": "fresh",
+    "project": "Signal desk",
+    "title": "Freshness check",
+    "text": "Compare the latest event time with the expected reporting interval. A flat chart and a stale connection can look identical without a freshness indicator.",
+    "links": [
+      "missing",
+      "alerts"
+    ]
+  },
+  {
+    "id": "cooldown",
+    "project": "Signal desk",
+    "title": "Alert cooldown",
+    "text": "After opening an incident, append new evidence to the same incident until readings return to normal. Keep the highest observed severity.",
+    "links": [
+      "alerts",
+      "recovery"
+    ]
+  },
+  {
+    "id": "version",
+    "project": "Signal desk",
+    "title": "Reproducible replay",
+    "text": "Pin the parser version, input window and threshold settings. A replay of the same batch should explain whether a change came from data or code.",
+    "links": [
+      "schema",
+      "replay"
+    ]
+  },
+  {
+    "id": "recovery",
+    "project": "Signal desk",
+    "title": "Recovery window",
+    "text": "Require two healthy intervals to close an alert. Test the rule against an alternating sequence so a noisy sensor cannot repeatedly reopen the same issue.",
+    "links": [
+      "cooldown"
+    ]
+  }
+]
