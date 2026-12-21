@@ -1,0 +1,3105 @@
+<!doctype html>
+<html lang="en" data-tour data-run="offline">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Atlas · Synthetic workspace</title><link rel="preload" href="./conversation.mp3" as="fetch" crossorigin="anonymous">
+    <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MiA0MiI+CjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIxIDIxKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYWRjZGZmIj48ZWxsaXBzZSByeD0iMjAiIHJ5PSI3LjUiIHRyYW5zZm9ybT0icm90YXRlKC0zNikiIHN0cm9rZS13aWR0aD0iMS41Ii8+PGNpcmNsZSByPSIxNCIgc3Ryb2tlLWRhc2hhcnJheT0iNDggNiAyMiAxMiIgc3Ryb2tlLXdpZHRoPSIxLjM1Ii8+PC9nPgo8cGF0aCBkPSJNMjEgN2MxLjcgMTEgMi44IDEyLjMgMTMgMTQtMTAuMiAxLjctMTEuMyAzLTEzIDE0LTEuNi0xMS0yLjgtMTIuMy0xMy0xNEMxOC4yIDE5LjMgMTkuNCAxOCAyMSA3WiIgZmlsbD0iI2VmZjhmZiIvPjxjaXJjbGUgY3g9IjM0LjUiIGN5PSIxMCIgcj0iMi4zNSIgZmlsbD0iI2M2ZDlmZiIvPjwvc3ZnPgo=" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BTTh8yeUf/gA5kkXK52+tXF3eDDUGDror8M8nqASHO4='; style-src 'sha256-e4MoY+UylMd/UIuVJLEkELXbwoKqR9E3B7IPaDVl7V4='; img-src data:; media-src blob: 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<style>* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  --text: #eef3ff;
+  --muted: #a1b4cf;
+  --soft: #8296b5;
+  --line: #a0c4ff24;
+  --accent: #a9d8ff;
+  --green: #73e6cd;
+  --violet: #c3a9ff;
+  --surface: #121e33;
+  --gutter: clamp(22px, 4vw, 86px);
+  font:
+    15px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Arial,
+    sans-serif;
+  color: var(--text);
+  background: #060a13;
+}
+body {
+  margin: 0;
+  min-height: 100svh;
+  background:
+    radial-gradient(ellipse at 50% 40%, #13285185, transparent 58%),
+    linear-gradient(125deg, #0b1425, #050913 60%, #0a1120);
+}
+body:before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(#77aaff55 0.7px, transparent 0.95px),
+    radial-gradient(#b8d5ff3d 0.6px, transparent 1px);
+  background-size:
+    121px 109px,
+    81px 71px;
+  background-position:
+    12px 35px,
+    8px 15px;
+  mask-image: radial-gradient(ellipse, #0008, #0002);
+}
+a,
+button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: inherit;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  transition:
+    background 0.16s,
+    color 0.16s;
+}
+button:hover,
+a:hover {
+  color: white;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+svg.i {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.i.codex {
+  color: var(--accent);
+  fill: currentColor;
+  stroke-width: 1;
+}
+.i.claude {
+  color: #ffa987;
+  stroke-width: 2.4;
+}
+.i.note {
+  color: var(--green);
+}
+.i.skill {
+  color: var(--violet);
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(24px, 3vw, 36px);
+  letter-spacing: -0.04em;
+  font-weight: 550;
+}
+h2,
+h3 {
+  font-size: 16px;
+  letter-spacing: -0.018em;
+  font-weight: 560;
+}
+small {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 400;
+  display: block;
+  letter-spacing: 0;
+}
+header {
+  height: 84px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  margin: 0 var(--gutter);
+  position: relative;
+}
+.brand {
+  font-size: 19px;
+  letter-spacing: 0.23em;
+  text-transform: uppercase;
+  gap: 12px;
+  font-weight: 640;
+  justify-self: start;
+}
+.brand small {
+  text-transform: none;
+  font-size: 11px;
+  letter-spacing: 0.015em;
+}
+nav,
+.modes,
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+nav a,
+.modes button,
+.filters button {
+  padding: 9px 16px;
+  font-weight: 500;
+  font-size: 14px;
+  border-radius: 10px;
+  color: var(--muted);
+}
+nav a:hover,
+.filters button:hover,
+.modes button:hover {
+  background: #a9ccff12;
+}
+nav a[aria-current='page'],
+.filters [aria-pressed='true'] {
+  color: #e0edff;
+  background: #92baff1c;
+  box-shadow: inset 0 0 0 1px #a5ceff1a;
+}
+#about {
+  justify-self: end;
+  color: #b1c2dc;
+  font-size: 13px;
+  border: 1px solid var(--line);
+  padding: 7px 13px;
+  border-radius: 24px;
+}
+#about:before,
+.mapbar i {
+  content: '';
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 10px #5efddd66;
+}
+#about .i {
+  width: 14px;
+  color: var(--soft);
+}
+main {
+  position: relative;
+  padding: 0 var(--gutter);
+}
+.dashboard {
+  display: grid;
+  grid-template-columns: minmax(230px, 20%) 1fr minmax(230px, 20%);
+  gap: clamp(16px, 2.1vw, 48px);
+  min-height: clamp(592px, calc(100svh - 214px), 870px);
+  max-width: 1800px;
+  margin: auto;
+}
+aside {
+  padding: clamp(24px, 4vh, 64px) 0;
+}
+aside section + section {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.line button,
+.line a,
+.jump {
+  color: var(--accent);
+  font-size: 13px;
+}
+.line button:hover,
+.jump:hover {
+  color: white;
+}
+.line .i,
+.jump .i {
+  width: 14px;
+}
+.task {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+}
+.taskOpen,
+.project,
+.noteLink {
+  display: flex;
+  font-size: 14px;
+  letter-spacing: 0.002em;
+  color: #dbe5f6;
+}
+.taskOpen {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.45;
+}
+.taskOpen:hover,
+.noteLink:hover,
+.project:hover {
+  color: var(--accent);
+}
+.tick {
+  border: 1.5px solid #7990b5;
+  border-radius: 50%;
+  width: 17px;
+  height: 17px;
+  flex: none;
+  justify-content: center;
+}
+.tick:hover {
+  border-color: var(--green);
+  box-shadow: 0 0 0 5px #84efd718;
+}
+.tick[aria-pressed='true'] {
+  background: var(--green);
+  border-color: transparent;
+  color: #0b2433;
+}
+.tick[aria-pressed='true'] + button {
+  color: var(--soft);
+  text-decoration: line-through;
+}
+.tick .i {
+  width: 13px;
+  stroke-width: 2.5;
+}
+.activity .line {
+  margin-bottom: 18px;
+}
+.chart {
+  margin-top: 17px;
+  --tone: #65dcc1;
+}
+.series1 {
+  --tone: #8fabff;
+}
+.chart > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  color: #c5d3e8;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.chart b {
+  font-variant-numeric: tabular-nums;
+  font-weight: 530;
+  color: var(--tone);
+}
+.heat {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, clamp(6px, 0.88vh, 10px));
+  grid-auto-columns: 1fr;
+  gap: 3px;
+}
+.heat i {
+  border-radius: 2px;
+  background: #1a293e;
+}
+.heat i[data-n='1'] {
+  background: color-mix(in srgb, var(--tone) 21%, #101930);
+}
+.heat i[data-n='2'] {
+  background: color-mix(in srgb, var(--tone) 38%, #101930);
+}
+.heat i[data-n='3'] {
+  background: color-mix(in srgb, var(--tone) 57%, #101930);
+}
+.heat i[data-n='4'] {
+  background: color-mix(in srgb, var(--tone) 78%, #101930);
+}
+.heat i[data-n='5'] {
+  background: var(--tone);
+}
+.heat i:hover {
+  outline: 1px solid white;
+}
+.caption {
+  margin-top: 12px;
+  color: #91a5c1;
+  font-size: 11.5px;
+}
+.project,
+.noteLink {
+  gap: 12px;
+  width: 100%;
+  min-height: 59px;
+}
+.tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tone) 15%, transparent);
+  border-radius: 10px;
+  width: 37px;
+  height: 37px;
+}
+.p0 {
+  --tone: #87d7ff;
+}
+.p1 {
+  --tone: #bcabff;
+}
+.p2 {
+  --tone: #7fe5ce;
+}
+.p3 {
+  --tone: #ffcb91;
+}
+.project small {
+  margin-top: 1px;
+}
+.project .arrow,
+.noteLink .arrow {
+  margin-left: auto;
+  color: #748bac;
+  width: 15px;
+}
+.noteLink {
+  min-height: 44px;
+}
+.skills .noteLink .arrow {
+  visibility: hidden;
+}
+.skills .noteLink:hover .arrow {
+  visibility: visible;
+}
+.center {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: clamp(22px, 3.8vh, 52px) 0 25px;
+}
+.modes {
+  background: #080f1ac9;
+  border: 1px solid #a9ccff30;
+  border-radius: 28px;
+  padding: 4px;
+  max-width: 100%;
+}
+.modes button {
+  font-size: 13px;
+  border-radius: 22px;
+  gap: 8px;
+  white-space: nowrap;
+}
+.modes [aria-pressed='true'] {
+  color: #e9f4ff;
+  background: linear-gradient(115deg, #203d60, #182947);
+  box-shadow: inset 0 0 0 1px #92c7ff30;
+}
+.modes [data-mode='claude'][aria-pressed='true'] {
+  background: linear-gradient(115deg, #4a3339, #302535);
+  box-shadow: inset 0 0 0 1px #ffb39336;
+}
+.map {
+  position: relative;
+  flex: 1;
+  min-height: 350px;
+  width: 110%;
+  isolation: isolate;
+}
+canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+canvas:active {
+  cursor: grabbing;
+}
+.orbitTip {
+  position: absolute;
+  background: #0a1427f5;
+  border: 1px solid #99bfff60;
+  color: white;
+  border-radius: 10px;
+  padding: 7px 11px;
+  font-size: 13px;
+  pointer-events: none;
+  max-width: 94%;
+}
+.mapbar {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  color: #c5d4ec;
+}
+.mapbar button {
+  font-size: 13px;
+  padding: 5px 8px;
+  min-height: 32px;
+  gap: 7px;
+  justify-content: center;
+  border-radius: 8px;
+}
+.mapbar button:hover,
+#about:hover {
+  background: #a1beff15;
+}
+.mapbar i {
+  width: 7px;
+  height: 7px;
+}
+.mapbar button:nth-child(2) i {
+  transform: rotate(45deg);
+  background: var(--violet);
+  border-radius: 1px;
+}
+.divider {
+  height: 18px;
+  border-left: 1px solid #adcfff40;
+  margin: 0 8px;
+}
+.mapbar .i {
+  width: 15px;
+  height: 15px;
+}
+#plus,
+#minus {
+  font-size: 19px;
+  line-height: 1;
+}
+#motion {
+  width: 30px;
+}
+#motion:before {
+  content: '';
+  width: 4px;
+  height: 11px;
+  border: solid currentColor;
+  border-width: 0 2px;
+}
+#motion[data-paused='true']:before {
+  width: 0;
+  height: 0;
+  border: 6px solid transparent;
+  border-left: 9px solid;
+  margin-left: 6px;
+}
+.hint {
+  margin-top: 6px;
+}
+.inner {
+  max-width: 1200px;
+  margin: auto;
+  padding: 40px 0;
+}
+.inner > .line {
+  margin-bottom: 32px;
+}
+.work,
+.conversation {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 6%;
+}
+.work aside {
+  padding: 0;
+}
+.work aside h2,
+.questions h2 {
+  margin-bottom: 12px;
+}
+.library .filters {
+  margin-bottom: 24px;
+}
+.library h2,
+.thread h2 {
+  font-size: 23px;
+}
+.library h2 small {
+  display: inline;
+  margin-left: 6px;
+}
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+.entry,
+.thread {
+  background: #101d31a8;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  padding: 20px;
+  align-items: flex-start;
+  flex-direction: column;
+}
+.entry:hover {
+  border-color: #8abbff85;
+  background: #132540;
+}
+.entry strong {
+  font-size: 17px;
+  font-weight: 550;
+}
+.entry small,
+.label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-size: 11px;
+}
+.entry span {
+  font-size: 14px;
+  color: #b2c4df;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.conversation {
+  grid-template-columns: 31% 1fr;
+  gap: 5%;
+}
+.questions button {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+  padding: 17px 14px;
+  border-radius: 12px;
+  color: #b7c9e6;
+}
+.questions button[aria-pressed='true'],
+.questions button:hover {
+  color: white;
+  background: #7aa6fa19;
+}
+.thread {
+  padding: clamp(20px, 3.4vw, 52px);
+}
+.speaker,
+.bubble {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 24px;
+}
+.speaker small {
+  margin-left: auto;
+}
+.bubble {
+  margin-left: auto;
+  background: #243d61;
+  border-radius: 18px 18px 4px 18px;
+  padding: 13px 18px;
+  width: fit-content;
+  margin-bottom: 38px;
+}
+p {
+  color: #c3d3ec;
+  font-size: 16px;
+  line-height: 1.7;
+  margin: 12px 0;
+}
+.sources {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  margin: 22px 0;
+}
+.sources h2,
+.sources h3 {
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+.sources .noteLink {
+  border-bottom: 1px solid var(--line);
+}
+dialog {
+  background: linear-gradient(130deg, #142740, #0a1221);
+  border: 1px solid #aacfff45;
+  border-radius: 20px;
+  width: min(510px, 94%);
+  color: var(--text);
+  padding: 30px;
+  box-shadow: 0 30px 90px #0008;
+}
+dialog::backdrop {
+  background: #030712ab;
+  backdrop-filter: blur(6px);
+}
+dialog h2 {
+  font-size: 24px;
+  margin-top: 12px;
+}
+dialog .label {
+  padding-right: 26px;
+}
+.close {
+  position: absolute;
+  right: 16px;
+  top: 15px;
+  justify-content: center;
+  font-size: 23px;
+  color: #adc2df;
+  width: 34px;
+  height: 34px;
+  border-radius: 100%;
+  background: #bddbff10;
+}
+.jump {
+  margin-top: 8px;
+}
+@media (min-width: 1001px) and (max-height: 850px) {
+  header {
+    height: 70px;
+  }
+  aside {
+    padding: 20px 0;
+  }
+  aside section + section {
+    margin-top: 15px;
+    padding-top: 16px;
+  }
+  .task,
+  .project {
+    min-height: 49px;
+  }
+  .heat {
+    grid-template-rows: repeat(7, 6px);
+    gap: 2px;
+  }
+  .chart,
+  .activity .line {
+    margin: 10px 0;
+  }
+  .noteLink {
+    min-height: 39px;
+  }
+  .dashboard {
+    min-height: max(510px, calc(100svh - 177px));
+  }
+  .center {
+    padding: 20px 0 18px;
+  }
+}
+@media (max-width: 1000px) {
+  header {
+    height: auto;
+    grid-template-columns: 1fr auto;
+    row-gap: 12px;
+    padding: 15px 0;
+  }
+  nav {
+    grid-row: 2;
+    grid-column: 1/-1;
+    justify-self: center;
+  }
+  .dashboard {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 7vw;
+  }
+  .center {
+    grid-area: 1/1/2/3;
+    padding-bottom: 0;
+  }
+  .map {
+    height: clamp(310px, 56vw, 500px);
+    min-height: 0;
+    flex: auto;
+    width: 100%;
+  }
+  .work {
+    grid-template-columns: 220px 1fr;
+    gap: 4%;
+  }
+  .shelf {
+    grid-template-columns: 1fr;
+  }
+  .conversation {
+    grid-template-columns: 33% 1fr;
+    gap: 3%;
+  }
+}
+@media (max-width: 720px) {
+  :root {
+    --gutter: 18px;
+  }
+  .brand {
+    gap: 7px;
+    font-size: 16px;
+  }
+  .brand img {
+    width: 30px;
+  }
+  .brand small {
+    font-size: 9px;
+  }
+  #about {
+    font-size: 11px;
+    gap: 7px;
+    padding: 6px 9px;
+  }
+  #about .i {
+    display: none;
+  }
+  nav {
+    gap: 0;
+  }
+  nav a {
+    font-size: 13px;
+    gap: 6px;
+    padding: 8px 10px;
+  }
+  .modes button {
+    font-size: 12px;
+    padding: 9px 12px;
+  }
+  .dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .center {
+    order: -1;
+    padding: 20px 0 24px;
+  }
+  .map {
+    height: clamp(260px, 82vw, 410px);
+  }
+  .mapbar button {
+    padding: 5px 6px;
+    font-size: 12px;
+  }
+  .hint,
+  .caption {
+    font-size: 11px;
+  }
+  .left,
+  .right {
+    padding: 0 0 24px;
+  }
+  .work,
+  .conversation {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .inner {
+    padding: 22px 0;
+  }
+  .inner > .line {
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+  }
+  .questions button {
+    font-size: 14px;
+    padding: 12px;
+  }
+  .thread {
+    scroll-margin: 20px;
+  }
+  dialog {
+    padding: 22px;
+  }
+}
+@media (max-width: 380px) {
+  nav a {
+    padding: 7px;
+  }
+  .brand small {
+    max-width: 130px;
+  }
+  #about {
+    padding: 5px;
+  }
+  .divider {
+    margin: 0 2px;
+  }
+  .mapbar {
+    gap: 0;
+  }
+}
+.touch {
+  display: none;
+}
+@media (max-width: 720px), (pointer: coarse) {
+  .touch {
+    display: inline;
+  }
+  .desktop {
+    display: none;
+  }
+  .library {
+    scroll-margin: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+.earlier {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+.follow {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: #d9ecff;
+  background: #172e49;
+  border: 1px solid #8bc4ff42;
+}
+.follow:hover {
+  background: #204264;
+}
+.follow small {
+  color: #8cd3f9;
+  margin-bottom: 3px;
+}
+.thread .bubble {
+  margin-bottom: 22px;
+}
+.thread .speaker {
+  margin-bottom: 15px;
+}
+.thread .sources {
+  margin: 16px 0;
+  padding-top: 12px;
+}
+.thread .noteLink {
+  min-height: 38px;
+}
+@media (min-width: 1001px) and (max-width: 1120px) {
+  .brand small {
+    max-width: 200px;
+  }
+}
+@media (max-width: 520px) {
+  .brand small {
+    max-width: 143px;
+    text-wrap: balance;
+  }
+}
+@media (max-width: 350px) {
+  .brand small {
+    max-width: 114px;
+  }
+}
+
+.watch {
+  color: var(--accent);
+  font-weight: 550;
+  font-size: 13px;
+}
+.watch:hover {
+  text-decoration: underline;
+}
+.questions .watch {
+  margin: 18px 14px;
+}
+
+.vLink {
+  color: #84ecd8;
+  margin-bottom: 25px;
+  padding: 10px 15px;
+  border: 1px solid #61e5d43d;
+  border-radius: 24px;
+  background: #28655f30;
+}
+.voiceStage {
+  --signal: #c2b9ff;
+  margin: 0 auto;
+  max-width: 1220px;
+}
+.voiceStage[data-phase="Speaking"] { --signal: #83f5dd }
+.voiceStage[data-phase="Thinking"] { --signal: #ffbfeb }
+.vHead, .vControls {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  color: var(--muted);
+}
+.vHead {
+  justify-content: space-between;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+}
+.vHead > span { font-size: 19px; color: var(--text); font-weight: 600 }
+.vScene {
+  display: grid;
+  grid-template-columns: 49% 1fr;
+  align-items: center;
+  gap: 4%;
+  min-height: clamp(450px, calc(100svh - 285px), 730px);
+}
+.vArt { display: grid; justify-items: center; padding-bottom: 20px }
+.vArt canvas, .vArt canvas:active {
+  position: static;
+  width: min(100%, 59svh);
+  height: auto;
+  aspect-ratio: 1;
+  cursor: default;
+  touch-action: auto;
+}
+.vPhase, .vWho {
+  color: var(--signal);
+  text-transform: uppercase;
+  letter-spacing: .18em;
+  font-weight: 650;
+  font-size: 13px;
+  white-space: pre;
+}
+.vPhase::before { content: '●'; margin-right: 10px }
+.vScript { min-width: 0 }
+.vWords {
+  margin: 18px 0 30px;
+  font-size: clamp(25px, 2.65vw, 41px);
+  line-height: 1.24;
+  letter-spacing: -.033em;
+  font-weight: 500;
+  color: #eef4ff;
+  min-height: 5em;
+  text-wrap: pretty;
+}
+.vSource {
+  color: var(--green);
+  font-size: 15px;
+  border-bottom: 1px solid #73e6cd52;
+  padding: 8px 0;
+}
+.vSource span { color: var(--muted); margin-right: 5px }
+.vSource strong { font-weight: 550 }
+.vControls { border-top: 1px solid var(--line); padding: 19px 0 0; font-variant-numeric: tabular-nums }
+.vControls button { height: 42px; justify-content: center; min-width: 32px }
+.vControls button:disabled { opacity: .35; cursor: default }
+.vControls .vPlay { background: #c3deff; color: #102340; border-radius: 50%; min-width: 46px; height: 46px }
+.vControls input { flex: 1; min-width: 30px; accent-color: #82e4d7; cursor: pointer }
+.vControls .vMute { min-width: 61px }
+.vFine { text-align: center; color: var(--muted); font-size: 13px; margin: 8px 0 20px }
+@media (max-width: 720px) {
+  .vScene { display: block; min-height: 0 }
+  .vHead { padding: 14px 0; font-size: 13px; gap: 8px }
+  .vHead > span { font-size: 15px }
+  .vArt canvas { width: min(85%, 34svh) }
+  .vArt { padding-bottom: 10px }
+  .vPhase, .vWho { font-size: 11px }
+  .vWords { font-size: clamp(20px, 5vw, 24px); margin: 6px 0; min-height: 6.2em }
+  .vSource { font-size: 13px; margin-bottom: 12px }
+  .vControls { gap: 4px; font-size: 12px; padding-top: 9px }
+  .vControls .vPlay { min-width: 37px; height: 37px }
+  .vDuration, .vHead small { display: none }
+  .vFine { font-size: 11px }
+}
+
+.homeTalk {
+  margin: 15px 0 0;
+  display: flex;
+  width: min(94%, 465px);
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 17px;
+  border-radius: 26px;
+  border: 1px solid #7fd8fc52;
+  background: linear-gradient(115deg, #193654bd, #11213d9e);
+  box-shadow: inset 0 1px #ffffff08, 0 8px 32px #0001;
+  font-size: 15px;
+  z-index: 1;
+}
+.homeTalk:hover { border-color: #9ff6ed }
+.homeTalk svg:first-child {
+  width: 20px;
+  stroke: #8df4dc;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  fill: none;
+}
+.homeTalk small { margin-left: auto; color: #b6c9e6 }
+.homeTalk .arrow { color: var(--accent) }
+body[data-mode="claude"] .homeTalk { background: linear-gradient(115deg, #392934, #161d38); border-color: #ffba974a }
+body[data-mode="claude"] .homeTalk svg:first-child { stroke: #ffba97 }
+@media (max-width: 460px) {
+  .homeTalk { width: 100%; gap: 6px; padding: 8px 10px; font-size: 13px }
+  .homeTalk small { font-size: 10px }
+  .homeTalk .arrow { display: none }
+  .modes button { font-size: 11px; gap: 4px; padding: 8px }
+}
+
+.tourBar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0 24px;
+}
+.tourBar .watch { color: #b7dafa; font-size: 14px }
+.tourBar small { padding-left: 16px; border-left: 1px solid var(--line) }
+@media (max-width: 1000px) {
+  .tourBar { flex-wrap: wrap; gap: 8px; padding: 8px 0 20px }
+  .tourBar small { padding-left: 0; border: 0 }
+  main:has(.tourBar) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 6vw }
+  main .dashboard { display: contents }
+  .tourBar { grid-area: 2/1/3/3 }
+}
+@media (max-width: 720px) {
+  main:has(.tourBar) { display: flex; flex-direction: column }
+  .dashboard .center { order: -2; padding-bottom: 0 }
+  .tourBar { order: -1 }
+}
+.vTranscript { max-width: 720px; margin: auto; padding: 4px 0 30px }
+.vTranscript summary { cursor: pointer; color: var(--accent); text-align: center; font-size: 13px }
+.vTranscript p { margin-top: 16px }
+.vTranscript b { margin-right: 12px; color: var(--green) }
+
+.tourBar .experiment {
+  padding: 10px 16px;
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 550;
+  background: #73e6cd0c;
+  border: 1px solid #73e6cd42;
+  border-radius: 22px;
+}
+.tourBar .experiment:hover { background: #73e6cd1a }
+.tourBar .watch { min-height: 42px }
+.experimentBody { font-variant-numeric: tabular-nums }
+.experimentBody label, .estimate div, .experimentLinks {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.experimentBody label { margin-top: 16px; font-size: 15px }
+.experimentBody label span, .experimentBody small { color: #b6c8df; font-size: 14px }
+.experimentBody input { width: 100%; margin: 0; height: 34px; accent-color: var(--green); cursor: pointer }
+.estimate { background: #050d1c70; padding: 16px; margin: 12px 0; border-radius: 14px }
+.estimate div { margin-top: 8px; align-items: baseline }
+.estimate strong { font-size: 20px; font-weight: 550 }
+.estimate p { color: var(--green); margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--line); line-height: 1.4 }
+.experimentLinks { margin-top: 10px; color: var(--accent) }
+.experimentLinks button { min-height: 44px }
+@media (max-width: 720px) {
+  .tourBar { padding-top: 16px }
+  .tourBar .experiment { padding: 10px 12px }
+}
+.vSource[hidden] { display: none }
+</style>
+
+  </head>
+  <body>
+    <header>
+      <a href="#home" class="brand"
+        ><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MiA0MiI+CjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIxIDIxKSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYWRjZGZmIj48ZWxsaXBzZSByeD0iMjAiIHJ5PSI3LjUiIHRyYW5zZm9ybT0icm90YXRlKC0zNikiIHN0cm9rZS13aWR0aD0iMS41Ii8+PGNpcmNsZSByPSIxNCIgc3Ryb2tlLWRhc2hhcnJheT0iNDggNiAyMiAxMiIgc3Ryb2tlLXdpZHRoPSIxLjM1Ii8+PC9nPgo8cGF0aCBkPSJNMjEgN2MxLjcgMTEgMi44IDEyLjMgMTMgMTQtMTAuMiAxLjctMTEuMyAzLTEzIDE0LTEuNi0xMS0yLjgtMTIuMy0xMy0xNEMxOC4yIDE5LjMgMTkuNCAxOCAyMSA3WiIgZmlsbD0iI2VmZjhmZiIvPjxjaXJjbGUgY3g9IjM0LjUiIGN5PSIxMCIgcj0iMi4zNSIgZmlsbD0iI2M2ZDlmZiIvPjwvc3ZnPgo=" width="38" height="38" alt="" /><span
+          >Atlas<small>A Thinking and Learning Assistant for Suyash</small></span
+        ></a
+      >
+      <nav aria-label="Main">
+        <a href="#home">Home</a><a href="#workspace">Workspace</a><a href="#chat">Chat</a>
+      </nav>
+      <button id="about">Synthetic demo</button>
+    </header>
+    <main id="view">
+      <p>
+        Opening the synthetic Atlas workspace…
+      </p>
+    </main>
+    <dialog aria-labelledby="modalTitle">
+      <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+      <div id="preview"></div>
+    </dialog>
+  <script type="module">const audioURL = await fetch('./conversation.mp3').then(async response => {
+  if (!response.ok) throw Error('Narration unavailable')
+  return URL.createObjectURL(await response.blob())
+}).catch(() => './conversation.mp3')
+const modules = {}
+modules.workspace = (() => {
+// All records below describe an invented workspace. IDs are local to this module.
+const projects = [
+  {
+    name: 'Bike demand',
+    area: 'Applied ML',
+    goal: 'Predict hourly rentals before deciding where to move bikes.',
+    color: '#87d7ff',
+  },
+  {
+    name: 'Vision lab',
+    area: 'Deep learning',
+    goal: 'Classify surface defects on parts from a small camera rig.',
+    color: '#bcabff',
+  },
+  {
+    name: 'Queue pilot',
+    area: 'Product research',
+    goal: 'Test a simpler way for repair shops to approve estimates.',
+    color: '#7fe5ce',
+  },
+  {
+    name: 'Signal desk',
+    area: 'Engineering',
+    goal: 'Build a daily alert that catches unusual sensor readings.',
+    color: '#ffcb91',
+  },
+]
+
+// [stable ID, title, source text, related IDs]. Make links navigable in both directions.
+const notes = [
+  [
+    [
+      'split',
+      'Time-based validation',
+      'A forecast should see only what was known at prediction time. Train on weeks 1 to 6, tune on week 7 and reserve week 8 for one final check. Fit scaling inside each training window.',
+      'baseline drift',
+    ],
+    [
+      'baseline',
+      'The Lasso baseline',
+      'The bike team has 48 candidate features and only eight weeks of observations. Start with standardized predictors and an L1 penalty. It can zero out weak coefficients and gives the team a compact benchmark.',
+      'lasso overfit comparison',
+    ],
+    [
+      'comparison',
+      'Model comparison',
+      'On the synthetic validation week, mean absolute error was 8.4 bikes per hour for the seasonal rule, 6.1 for Lasso and 6.4 for a small neural network. Keep Lasso for the pilot and check rainy hours separately.',
+      'mae slices',
+    ],
+    [
+      'lasso',
+      'Lasso and subset selection',
+      'Best subset limits the number of active predictors directly. Lasso penalizes their total absolute weight. When temperature and apparent temperature move together, the chosen feature can change across folds.',
+      'stability',
+    ],
+    [
+      'mae',
+      'Cost of a missed rental',
+      'An error of 4 and an error of 10 yield a mean absolute error of 7 bikes. That unit is easy for dispatchers to use, but it hides which stations were short.',
+      'slices',
+    ],
+    [
+      'slices',
+      'Rainy-hour audit',
+      'Group residuals by rain status. Check the sample count before comparing errors. A forecast that looks good overall can still fail on the wet morning commute.',
+      'robust',
+    ],
+    [
+      'stability',
+      'Feature stability',
+      'Repeat selection on rolling windows. If nearby stations swap rank across weeks, compare the group contribution before removing any one station.',
+      'split',
+    ],
+    [
+      'lag',
+      'Lag features',
+      'For a next-hour prediction, use the last closed hour and the same hour last week. Never include a count that is still being collected.',
+      'split',
+    ],
+    [
+      'dispatch',
+      'Rebalancing threshold',
+      'A 12-bike shortfall is worth sending a van only if another station has spare capacity. Score the policy separately from forecast accuracy.',
+      'comparison lag',
+    ],
+    [
+      'season',
+      'Seasonal reference',
+      'The first benchmark copies the count for the same weekday and hour from last week. It costs almost nothing to compute and gives a meaningful comparison.',
+      'baseline lag',
+    ],
+  ],
+  [
+    [
+      'overfit',
+      'Reading learning curves',
+      'Training loss fell from 0.41 to 0.13 while validation loss rose after epoch 9. Save the best validation checkpoint and check whether near-duplicate frames cross the split.',
+      'groups augment',
+    ],
+    [
+      'groups',
+      'Split by component',
+      'Ten photos of the same scratched part are related examples. Keep all ten in one fold so validation measures performance on new parts.',
+      'split',
+    ],
+    [
+      'backprop',
+      'Backpropagation',
+      'A weight influences the loss through intermediate activations. Starting at the loss, multiply the upstream derivative by each local derivative and add contributions where paths meet.',
+      'relu finite',
+    ],
+    [
+      'relu',
+      'ReLU activations',
+      'A unit with preactivation −2 returns zero and carries no gradient through that branch. A unit at 3 passes both the value and the upstream gradient.',
+      'filters',
+    ],
+    [
+      'filters',
+      'Convolutional filters',
+      'A shared 3 × 3 kernel responds to a small pattern at many positions. Each patch contributes to the gradient of the same weights.',
+      'backprop augment',
+    ],
+    [
+      'finite',
+      'Gradient check',
+      'Perturb one weight up and down by a small step. Compare the centered difference with the analytic derivative, away from activation kinks.',
+      'backprop',
+    ],
+    [
+      'augment',
+      'Augmentation limits',
+      'Small shifts model camera movement. Flipping the embossed part number creates examples that the production camera will never see.',
+      'groups',
+    ],
+    [
+      'threshold',
+      'Choosing a threshold',
+      'Lowering the defect threshold catches more true defects and sends more parts to manual inspection. Choose a point that fits the review budget.',
+      'cost',
+    ],
+    [
+      'recall',
+      'False negatives',
+      'A sample with 18 detected defects and two missed defects has recall of 90%. Keep the denominator visible when sample sizes are small.',
+      'threshold groups',
+    ],
+  ],
+  [
+    [
+      'trial',
+      'One-shop pilot',
+      'Run the new form with one mechanic for five estimates. Track repeated fields and elapsed time before deciding whether to expand.',
+      'friction metric',
+    ],
+    [
+      'friction',
+      'Intake observation',
+      'The service desk records the bike model on paper and enters it again for the estimate. The mechanic already has a ticket number that could link the two steps.',
+      'handoff',
+    ],
+    [
+      'handoff',
+      'Prototype decision',
+      'Prefill the estimate from the intake ticket. Show the original entry beside any edited field so the mechanic can catch an incorrect match.',
+      'trial',
+    ],
+    [
+      'metric',
+      'Success criterion',
+      'The pilot succeeds if a mechanic retypes fewer fields without increasing correction requests. A small trial can expose friction but cannot estimate a rollout effect.',
+      'cost',
+    ],
+    [
+      'cost',
+      'Review budget',
+      'Each extra manual check takes two minutes. Ten checks use 20 minutes of a half-hour review slot before rework.',
+      'threshold',
+    ],
+    [
+      'interview',
+      'Interview guide',
+      'Ask the mechanic to walk through the last estimate they corrected. Record where the first mistake entered the process.',
+      'friction',
+    ],
+    [
+      'rollout',
+      'Expansion gate',
+      'Collect five more observations if correction rates are ambiguous. Expand to a second shop only after the form handles a shared ticket.',
+      'metric handoff',
+    ],
+  ],
+  [
+    [
+      'drift',
+      'Signal drift',
+      'A changed sensor offset can look like a real increase in demand. Compare the last seven daily medians with a reference week and inspect installation logs.',
+      'median missing',
+    ],
+    [
+      'median',
+      'Rolling median',
+      'A single spike can move an average far from most observations. The median of 11, 12, 12, 13 and 96 is 12.',
+      'robust',
+    ],
+    [
+      'robust',
+      'Robust regression',
+      'A squared loss assigns larger influence to extreme residuals. Huber loss grows linearly beyond a threshold, which tempers that influence without dropping observations.',
+      'drift',
+    ],
+    [
+      'missing',
+      'Missing readings',
+      'A missing hour is different from an observed zero. Preserve a missingness flag and report coverage beside each daily aggregate.',
+      'lag',
+    ],
+    [
+      'replay',
+      'Event replay',
+      'Inject a missing hour, a short spike and a sustained offset. The pipeline should distinguish data gaps from a persistent shift.',
+      'drift dedup',
+    ],
+    [
+      'dedup',
+      'Idempotent updates',
+      'Use station, sensor and timestamp as a composite key. Replaying a batch should leave the number of readings unchanged.',
+      'missing',
+    ],
+    [
+      'alerts',
+      'Alert policy',
+      'Page only after three consecutive abnormal intervals. Put isolated spikes in the daily digest with the raw time window attached.',
+      'replay median',
+    ],
+  ],
+]
+// Companion study notes. Each observation belongs to a fictional project.
+notes[0].push(
+  [
+    'rain',
+    'Rain changes the ranking',
+    'Across 24 rainy hours, Lasso missed by 10 bikes per hour on average. The neural network missed by 7. Both predictions were scored on the same station totals.',
+    'slices weather',
+  ],
+  [
+    'dry',
+    'The other 144 hours',
+    'In dry weather, Lasso averaged 5.45 bikes of error per hour and the network averaged 6.30. Dry hours account for six out of every seven validation observations.',
+    'rain weighted',
+  ],
+  [
+    'weighted',
+    'Rebuilding the weekly score',
+    'Combine the slices by hour count. For Lasso, (144 × 5.45 + 24 × 10) / 168 = 6.1. For the network, (144 × 6.3 + 24 × 7) / 168 = 6.4.',
+    'comparison rain',
+  ],
+  [
+    'weather',
+    'What was known at dispatch?',
+    'Use the rain forecast available at dispatch time when choosing a model. Observed rain is useful for scoring a slice afterward, but it leaks future information into a routing rule.',
+    'lag switchtest',
+  ],
+  [
+    'switchtest',
+    'Test the weather rule',
+    'Freeze two policies before the final week. Compare always using Lasso with switching to the network when rain is forecast. Include false alarms and missed showers in the score.',
+    'split dispatch',
+  ],
+  [
+    'sample',
+    'Uncertainty in a storm',
+    'The 24 rainy hours include all times of day. Morning errors have not been scored separately. These observations could come from just two storms. Check errors across multiple storm systems before treating the difference as stable.',
+    'rain blocks',
+  ],
+  [
+    'blocks',
+    'Block bootstrap',
+    'Resample whole weather episodes together. A sample of independent hours would discard the dependence between adjacent observations in a long storm.',
+    'stability',
+  ],
+  [
+    'sparse',
+    'A feature budget',
+    'A station display can poll only six sensors. A cardinality constraint expresses that limit directly. An L1 penalty may leave more than six coefficients active.',
+    'lasso',
+  ],
+  [
+    'ridge',
+    'Correlated predictors',
+    'Temperature and apparent temperature move together. Ridge regression can share their weight, while a sparse fit may concentrate most of it on one column.',
+    'lasso stability',
+  ],
+  [
+    'elastic',
+    'Elastic net',
+    'Combine absolute and squared penalties to keep some sparsity while stabilizing groups of correlated inputs. Tune the mixing ratio inside the training period.',
+    'ridge split',
+  ],
+  [
+    'quantile',
+    'Stocking for the upper tail',
+    'If shortages are more costly than idle bikes, estimate a high conditional quantile. Check how often demand exceeds it on unseen days.',
+    'dispatch mae',
+  ],
+  [
+    'censor',
+    'Empty docks hide demand',
+    'A station that ran out of bikes at noon recorded no afternoon rentals. Treating those zeros as low demand would reinforce the shortage.',
+    'missing dispatch',
+  ],
+  [
+    'holiday',
+    'Holiday features',
+    'Encode public holidays with a calendar that was available at prediction time. Keep a separate flag for a last-minute closure announced after dispatch.',
+    'lag season',
+  ],
+  [
+    'pool',
+    'Sharing station history',
+    'New stations have few observations. Start with a neighborhood forecast and allow a station-specific adjustment to grow as local data arrives.',
+    'season ridge',
+  ],
+  [
+    'units',
+    'Units before optimization',
+    'Scaling a column changes the cost of its coefficient under a penalty. Standardize continuous predictors using training statistics and save those values for inference.',
+    'baseline elastic',
+  ],
+)
+notes[1].push(
+  [
+    'attention',
+    'Attention over image patches',
+    'Each patch contributes a key and a value. A query scores the keys, and softmax turns those scores into weights for combining values.',
+    'patches softmax',
+  ],
+  [
+    'patches',
+    'Patch count and resolution',
+    'A 224 by 224 image split into 16 by 16 blocks gives 196 tokens before any special tokens. Halving the patch width quadruples that count.',
+    'filters',
+  ],
+  [
+    'position',
+    'Why position matters',
+    'If two patches trade places, attention without positional information cannot infer their original locations from order alone. Add position features before comparing surface regions.',
+    'attention',
+  ],
+  [
+    'softmax',
+    'Stable softmax',
+    'Subtract the largest logit before exponentiation. The common factor cancels when dividing by the sum and keeps the largest exponent at zero.',
+    'loss',
+  ],
+  [
+    'loss',
+    'Cross-entropy',
+    'For a scratched part, increasing the probability assigned to the correct class from 0.2 to 0.8 lowers its negative log loss from about 1.61 to 0.22.',
+    'threshold',
+  ],
+  [
+    'chain',
+    'The chain rule in one unit',
+    'With input 2 and a positive ReLU output, an upstream gradient of 4 becomes a weight gradient of 8. Changing the sign of the preactivation can shut that path off.',
+    'relu backprop',
+  ],
+  [
+    'jacobian',
+    'Vector gradients',
+    'Reverse mode multiplies an upstream vector by a local Jacobian without materializing the full derivative matrix. This is useful when many weights feed one loss.',
+    'chain',
+  ],
+  [
+    'resnet',
+    'Identity shortcuts',
+    'For a block that returns x + F(x), the derivative includes a direct path through x. Even when the residual branch contributes little, the shortcut can carry a gradient.',
+    'jacobian',
+  ],
+  [
+    'dropout',
+    'Dropout at evaluation',
+    'Inverted dropout rescales active units during training. In evaluation mode the full layer runs without random masking, so the same photo should give repeatable logits.',
+    'overfit',
+  ],
+  [
+    'batch',
+    'Batch normalization',
+    'During training a layer tracks activation statistics. When scoring one camera frame, use the stored estimates and check that evaluation mode is enabled.',
+    'dropout',
+  ],
+  [
+    'steps',
+    'Learning rate sweep',
+    'Train identical initial weights at several step sizes. Watch for divergence early and compare validation loss after the same number of updates.',
+    'finite overfit',
+  ],
+  [
+    'imbalance',
+    'Accuracy under imbalance',
+    'Only 12 of 600 parts have visible damage. Predicting clean for every part would score 98% accuracy and miss every damaged part.',
+    'recall',
+  ],
+  [
+    'precision',
+    'Inspection precision',
+    'If 15 items are flagged and 9 are defective, precision is 60%. The other six consume inspection time even though they are sound.',
+    'threshold imbalance',
+  ],
+  [
+    'calibration',
+    'Confidence calibration',
+    'Among images scored near 0.8, check whether roughly four in five are actually defective. Calibrate on held-out examples before treating scores as probabilities.',
+    'precision loss',
+  ],
+  [
+    'cam',
+    'Separating scratches from glare',
+    'Capture the same component under two lamp positions. If the predicted scratch moves with the reflection, inspect the lighting before adding more model layers.',
+    'groups augment',
+  ],
+  [
+    'transfer',
+    'A frozen backbone',
+    'Freeze the feature extractor and train only a small classification head first. Compare with partial fine-tuning using the same component-level split.',
+    'groups steps',
+  ],
+)
+notes[2].push(
+  [
+    'timing',
+    'Time to approval',
+    'Start the timer when the mechanic opens the intake ticket. Stop it at approval. Report time spent waiting for a customer separately from time spent entering data.',
+    'trial metric',
+  ],
+  [
+    'rework',
+    'A correction counter',
+    'Count edits made after approval separately from fixes made during entry. This distinguishes avoidable rework from normal form completion.',
+    'handoff timing',
+  ],
+  [
+    'handover',
+    'Two mechanics, one ticket',
+    'A second mechanic opens an old estimate while the first changes the part count. Show the saved revision before accepting another update.',
+    'handoff dedup',
+  ],
+  [
+    'undo',
+    'Recovering from a bad match',
+    'An intake ticket may be attached to the wrong bike. Offer a way to undo prefill and preserve manual edits for review.',
+    'handoff',
+  ],
+  [
+    'shadow',
+    'Observe before changing the form',
+    'Watch one ordinary repair without prompting the mechanic. Mark every time information is copied between paper, the intake screen and the estimate.',
+    'friction',
+  ],
+  [
+    'wait',
+    'The queue behind the desk',
+    'At six arrivals per hour and an average stay of twenty minutes, a stable system holds two jobs on average. The peak queue can still exceed that figure.',
+    'timing',
+  ],
+  [
+    'scope',
+    'Pilot boundaries',
+    'The first trial covers single-bike estimates only. Test group bookings separately because several bikes can share the same phone number.',
+    'rollout undo',
+  ],
+  [
+    'cohort',
+    'Compare like with like',
+    'Separate first-time repairs from repeat service before comparing form times. A shift toward repeat jobs could make a slow form look fast.',
+    'rework metric',
+  ],
+)
+notes[3].push(
+  [
+    'watermark',
+    'Late arrivals',
+    'A sensor uploaded the 09:00 batch at 09:17. Recompute the affected window by event time and record when the correction became visible.',
+    'replay',
+  ],
+  [
+    'zone',
+    'Repeated clock hours',
+    'Store timestamps with an explicit offset. During the autumn clock change, two distinct readings can share the same local hour label.',
+    'dedup watermark',
+  ],
+  [
+    'schema',
+    'Schema changes',
+    'A firmware update renamed the temperature field. Reject unknown versions into a review queue instead of quietly filling missing columns with zeros.',
+    'missing',
+  ],
+  [
+    'scale',
+    'Median absolute deviation',
+    'For readings 10, 11, 12, 13 and 96, the median is 12 and the median absolute deviation is 1. Flag the last value for investigation.',
+    'median robust',
+  ],
+  [
+    'fresh',
+    'Freshness check',
+    'Compare the latest event time with the expected reporting interval. A flat chart and a stale connection can look identical without a freshness indicator.',
+    'missing alerts',
+  ],
+  [
+    'cooldown',
+    'Alert cooldown',
+    'After opening an incident, append new evidence to the same incident until readings return to normal. Keep the highest observed severity.',
+    'alerts',
+  ],
+  [
+    'version',
+    'Reproducible replay',
+    'Pin the parser version, input window and threshold settings. A replay of the same batch should explain whether a change came from data or code.',
+    'schema replay',
+  ],
+  [
+    'recovery',
+    'Recovery window',
+    'Require two healthy intervals to close an alert. Test the rule against an alternating sequence so a noisy sensor cannot repeatedly reopen the same issue.',
+    'cooldown',
+  ],
+)
+const skills = [
+  [
+    'audit',
+    'Check for leakage',
+    'Walk backward from the prediction time. For every input, record when it first becomes available.',
+    'split lag groups',
+  ],
+  [
+    'compare',
+    'Compare models',
+    'Use the same evaluation window, score, and rows for all candidates. Report the baseline alongside the winner.',
+    'baseline comparison',
+  ],
+  [
+    'teach',
+    'Teach a concept',
+    'State the intuition, work through a small example and ask what changes when one assumption breaks.',
+    'backprop relu',
+  ],
+  [
+    'debug',
+    'Check a gradient',
+    'Freeze random inputs and compare centered differences against reverse-mode gradients.',
+    'finite',
+  ],
+  [
+    'pilot',
+    'Design a pilot',
+    'Name one decision and its smallest observable test. Pick the stop rule before starting.',
+    'trial metric',
+  ],
+  [
+    'brief',
+    'Summarize a project',
+    'Find the most recent decision, the evidence behind it and the next open task.',
+    'handoff comparison',
+  ],
+  [
+    'review',
+    'Review a pipeline',
+    'Replay a batch twice, remove an interval, then check for false alarms and duplicate rows.',
+    'replay dedup',
+  ],
+  [
+    'digest',
+    'Prepare a digest',
+    'Collect open priorities and abnormal signals. Group them by project and link back to each source.',
+    'alerts drift',
+  ],
+]
+function record([id, name, text, related], project, kind) {
+  return { id, name, text, project, kind, links: related.split(' ') }
+}
+const records = notes.flatMap((rows, i) => rows.map((row) => record(row, i, 'note')))
+const byId = new Map(records.map((row) => [row.id, row]))
+for (const r of records) {
+  for (const id of r.links) {
+    const peer = byId.get(id)
+    if (!peer.links.includes(r.id)) peer.links.push(r.id)
+  }
+}
+for (const row of skills) {
+  const r = record(row, byId.get(row[3].split(' ')[0]).project, 'skill')
+  records.push(r)
+  byId.set(r.id, r)
+}
+const tasks = [
+  { source: 'comparison', title: 'Validate the bike forecast', due: 'Today' },
+  { source: 'overfit', title: 'Review the learning curves', due: 'Today' },
+  { source: 'trial', title: 'Draft the pilot checklist', due: 'Tomorrow' },
+  { source: 'replay', title: 'Replay a sensor outage', due: 'Friday' },
+]
+// The offline replay and guided conversation share the same synthetic evidence.
+const conversation = [
+  {
+    question: 'Hey Atlas, let’s get back to the bike forecast. Where did we leave off?',
+    answer:
+      'Lasso won for the week, but you wanted to check the morning commute before dropping the neural network.',
+    refs: ['slices', 'comparison'],
+  },
+  {
+    question: 'Yeah, I was wondering if Lasso still wins when it rains.',
+    answer:
+      'Actually, the network did better in the rain. It missed by seven bikes an hour, compared with ten for Lasso.',
+    refs: ['rain', 'weighted'],
+  },
+  {
+    question: 'Hang on, are those just the rainy mornings or every hour it rained?',
+    answer: 'All twenty-four rainy hours. We don’t have a separate score for mornings yet.',
+    refs: ['sample', 'rain'],
+  },
+  {
+    question: 'So why don’t we just switch to the network whenever it rains?',
+    answer: 'The van leaves at seven. How would the driver know it’s going to rain at eight?',
+    refs: ['weather', 'lag'],
+  },
+  {
+    question: 'Ah, I see what I did there. I used the actual weather.',
+    answer: 'What could you use instead that the driver already had at seven?',
+    refs: ['lag', 'weather'],
+  },
+  {
+    question: 'We’d have the forecast by then, so we could try that and see how often it steers us wrong.',
+    answer:
+      'Exactly. Keep Lasso as the baseline, test the forecast rule on week eight, and score mornings separately.',
+    refs: ['switchtest', 'split'],
+  },
+  {
+    question: 'Can you pull up the note so I can pick it up from there?',
+    answer: 'It’s called “Test the weather rule.” Your next step is to validate the bike forecast.',
+    refs: ['switchtest', 'comparison'],
+  },
+].reduceRight((followUp, turn) => ({ ...turn, followUp }), null)
+const prompts = [
+  conversation,
+  {
+    question: 'Why try Lasso before a neural network?',
+    answer:
+      'We have 48 features and only eight weeks of data. Lasso gives us a compact starting point. On the validation week it missed by 6.1 bikes per hour on average, compared with 6.4 for the network.',
+    next: 'Compare the two models during rainy hours before committing to a deployment.',
+    refs: ['baseline', 'comparison', 'slices'],
+    followUp: {
+      question: 'Does Lasso still win when it rains?',
+      answer:
+        'No. Across 24 rainy hours, the network missed by 7 bikes per hour and Lasso missed by 10. The other 144 hours were dry, so they drove the weekly average.',
+      next: 'Keep Lasso as the default. Test the network as a rainy-day alternative before switching.',
+      refs: ['rain', 'weighted', 'sample'],
+      followUp: {
+        question: 'How do we test that without leaking future data?',
+        answer:
+          'Use the weather forecast available when the van leaves. Choosing a model using the rain we observed later would give the test an unfair advantage.',
+        next: 'Freeze the rule before week eight. Score it against Lasso on every hour, including false alarms and missed showers.',
+        refs: ['weather', 'switchtest', 'split'],
+      },
+    },
+  },
+  {
+    question: 'How can I tell if the vision model is overfitting?',
+    answer:
+      'After epoch 9, training loss keeps falling while validation loss rises. Select a checkpoint using validation loss, then check the split. A photo of the same part in both sets can make the score misleading.',
+    next: 'Group frames by component and rerun validation.',
+    refs: ['overfit', 'groups'],
+  },
+  {
+    question: 'Explain backpropagation with a ReLU.',
+    answer:
+      'Imagine a single unit with input 2 and weight 1.5. Its preactivation is 3, so ReLU passes the value through. If the loss gradient at the output is 4, the weight gradient is 4 × 1 × 2 = 8.',
+    next: 'Try a weight of −1. The preactivation becomes negative and the gradient through this branch is zero.',
+    refs: ['backprop', 'relu', 'finite'],
+  },
+  {
+    question: 'What is the smallest useful pilot?',
+    answer:
+      'Try five estimates with one mechanic. The intake ticket already holds the bike model, so the prototype can fill that field automatically. Count repeated entries and corrections.',
+    next: 'Review the five tickets before extending the pilot.',
+    refs: ['friction', 'trial', 'metric'],
+  },
+  {
+    question: 'What should the sensor pipeline flag?',
+    answer:
+      'Treat a missing reading as a gap and a sudden spike as a candidate for the digest. A sustained offset deserves a separate alert after three consecutive intervals.',
+    next: 'Replay all three scenarios and verify that a second run produces no duplicate readings.',
+    refs: ['missing', 'alerts', 'replay'],
+  },
+]
+// Twelve sample weeks, Monday first. Values are counts, never Git events.
+const activity = [
+  [
+    'Commits',
+    '3522401 4435200 2354310 3342501 2533400 4424301 2352400 3543310 4325500 2543410 3534201 4235400',
+  ],
+  [
+    'Notes updated',
+    '5363411 3445510 4532421 2544310 4345201 2534410 5443500 2435410 5533401 2434510 4542310 4355401',
+  ],
+].map(([label, series]) => ({ label, days: series.replaceAll(' ', '').split('').map(Number) }))
+
+// Illustrative week. A correct rain call saves 3 bikes of absolute error,
+// while each false alarm adds 0.85. Use hundredths for exact comparisons.
+function forecastScore(missed, falseAlarms) {
+  const baseline = 24 * 1000 + 144 * 545
+  const difference = falseAlarms * (630 - 545) - (24 - missed) * (1000 - 700)
+  return {
+    baseline: baseline / 16800,
+    switched: (baseline + difference) / 16800,
+    difference: difference / 100,
+  }
+}
+
+return {projects, records, byId, tasks, prompts, activity, forecastScore}
+})()
+modules.sky = (() => {
+// Same renderer for both clients. Only records can be selected. Mesh and gas are decorative.
+const { sin, cos, PI, sqrt, hypot, abs, min, max, pow } = Math,
+  tau = 2 * PI,
+  clamp = (x, a, b) => min(b, max(a, x))
+function seed(key) {
+  let n = 2166136261
+  for (const x of key) n = Math.imul(n ^ x.charCodeAt(0), 16777619)
+  return () => (n = (Math.imul(n, 1664525) + 1013904223) >>> 0) / 4294967296
+}
+
+// A stable per-record seed preserves location across filters, sorting and switches.
+function geometry(items, mode, surface) {
+  const brain = mode === 'claude'
+  const points = items.map((o) => {
+    const r = seed(mode + ':' + o.kind + ':' + o.id)
+    let x, y, z
+    if (brain) {
+      if (surface) {
+        const roll = r()
+        ;({ x, y, z } = surface(roll < 0.88 ? 0 : roll < 0.97 ? 1 : 2, true, r))
+      } else {
+        const h = 2 * r() - 1,
+          theta = r() * tau
+        x = cos(theta) * sqrt(1 - h * h)
+        y = h * 0.64
+        z = sin(theta) * sqrt(1 - h * h) * 0.55
+      }
+    } else {
+      const d = 0.12 + 0.84 * r() ** 0.68,
+        a = (Math.floor(r() * 4) * tau) / 4 + 4.4 * d + 0.42 + (r() + r() - 1) * 0.26
+      x = cos(a) * d
+      y = sin(a) * d
+      z = (r() + r() - 1) * 0.11
+    }
+    return { x, y, z, o, note: o.kind === 'note', phase: r() * tau }
+  })
+  const index = new Map(points.filter((p) => p.note).map((p) => [p.o.id, p]))
+  const edges = []
+  for (const point of index.values())
+    for (const id of point.o.links || []) {
+      if (point.o.id < id && index.has(id)) edges.push([point, index.get(id)])
+    }
+  return { points, edges }
+}
+const backgrounds = new Map()
+function field(phone) {
+  if (backgrounds.has(phone)) return backgrounds.get(phone)
+  function rand(seed) {
+    return () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
+  }
+  const r = rand(920),
+    normal = () => r() + r() + r() + r() - 2
+  const color = [
+    '139,188,255',
+    '173,155,255',
+    '119,232,250',
+    '224,241,255',
+    '121,255,231',
+    '211,177,255',
+  ]
+  const lights = color.map((a) => {
+    const pic = document.createElement('canvas')
+    pic.width = pic.height = 96
+    const d = pic.getContext('2d'),
+      g = d.createRadialGradient(48, 48, 0, 48, 48, 48)
+    for (const [x, y] of [
+      [0, 1],
+      [0.07, 0.79],
+      [0.16, 0.44],
+      [0.32, 0.16],
+      [0.59, 0.038],
+      [1, 0],
+    ])
+      g.addColorStop(x, 'rgba(' + a + ',' + y + ')')
+    d.fillStyle = g
+    d.fillRect(0, 0, 96, 96)
+    return pic
+  })
+  const P = (x, y, z) => ({ x, y, z, X: 0, Y: 0, d: 0, q: 1 })
+  // Sample three volumes, plus the ridges on the outer cortex.
+  const paths = [
+    'M55 248 C31 239 25 203 42 181 Q38 157 69 135 Q69 111 102 96 Q109 74 149 66 Q167 40 206 43 Q235 18 273 31 Q306 12 343 32 Q374 23 406 48 Q445 44 474 78 Q511 80 527 119 Q556 129 558 165 Q585 185 578 218 Q598 248 580 271 Q586 303 550 319 Q530 340 492 327 Q469 339 434 325 Q400 342 357 329 Q334 341 305 334 Q282 353 245 342 Q198 344 186 316 Q161 297 177 273 Q152 286 125 275 Q101 286 82 268 Q60 269 55 248Z',
+    'M364 344 Q389 326 418 337 Q444 325 481 338 Q510 329 530 345 Q547 363 524 384 Q521 409 488 410 Q463 428 435 416 Q406 421 384 399 Q361 393 364 370 Q347 356 364 344Z',
+    'M285 323 C321 361 301 364 333 389 Q351 403 373 454 L403 456 Q382 406 387 383 Q354 381 361 337Z',
+  ]
+  const folds = [
+    'M269 29 C247 66 296 60 265 101 S268 142 285 160 Q300 176 278 201',
+    'M311 29 C293 72 345 77 318 115 S335 181 313 202',
+    'M355 39 Q389 81 360 114 C330 148 364 173 395 155 S433 172 427 201',
+    'M66 137 Q120 106 151 136 S200 160 226 122 Q250 102 228 80 Q201 62 172 86',
+    'M106 96 Q145 87 176 108 Q192 121 204 98',
+    'M42 182 C79 197 82 146 118 161 Q135 167 124 198 Q106 228 76 209',
+    'M86 266 C128 248 137 266 163 222 S206 220 219 182 Q232 159 255 172',
+    'M175 277 C182 245 214 251 239 225 S316 247 363 203 Q380 190 394 215',
+    'M190 307 Q202 271 234 275 C264 282 269 239 310 255 S379 232 400 245',
+    'M247 340 Q234 304 276 298 C307 297 322 265 355 285 S417 273 437 249 Q455 232 473 251',
+    'M340 329 Q348 305 381 313 Q412 321 447 291 T501 300 Q526 316 546 296',
+    'M401 55 Q385 93 416 116 T473 162 Q489 188 535 176',
+    'M475 83 Q459 112 497 132 Q522 158 550 147',
+    'M573 220 Q536 204 493 215 Q472 228 447 202',
+    'M576 271 Q540 242 499 267',
+    'M125 195 Q160 192 166 160',
+    'M362 354 Q430 380 517 348 M367 368 Q445 395 530 361 M378 382 Q449 411 518 379 M400 401 Q457 422 505 396',
+  ]
+  const outlines = paths.map((x) => new Path2D(x))
+  const regions = [
+    [27, 22, 566, 329, 319, 186, 287, 167, 0.6],
+    [351, 328, 190, 96, 445, 374, 100, 52, 0.28],
+    [283, 320, 122, 138, 352, 390, 77, 82, 0.12],
+  ]
+  function volume(x, y, i, side) {
+    const [, , , , a, b, u, v, d] = regions[i]
+    const factor = sqrt(max(0.009, 1 - ((x - a) / u) ** 2 - ((y - b) / v) ** 2))
+    return P((x - 306) / 290, (y - 239) / 290, side * d * factor)
+  }
+  const surface = document.createElement('canvas').getContext('2d')
+  function sample(i, outer = false, rnd = r) {
+    const [a, b, u, v] = regions[i]
+    let x, y
+    do {
+      x = a + rnd() * u
+      y = b + rnd() * v
+    } while (!surface.isPointInPath(outlines[i], x, y))
+    return volume(x, y, i, (rnd() < 0.5 ? 1 : -1) * (outer ? 0.94 + 0.06 * rnd() : rnd() ** 0.48))
+  }
+  const clouds = [[], []],
+    webs = [[], []],
+    ridges = []
+  for (const [i, d] of [...paths, ...folds].entries()) {
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+    path.setAttribute('d', d)
+    const len = path.getTotalLength(),
+      border = i < 3
+    for (const sign of [-1, 1]) {
+      let prev
+      for (let j = 0; j <= len; j += border ? 2.5 : 3.4) {
+        const pos = path.getPointAtLength(j),
+          x = pos.x + normal() * 2.6,
+          y = pos.y + normal() * 2.6
+        const p = volume(
+          x,
+          y,
+          border ? i : i === paths.length + folds.length - 1 ? 1 : 0,
+          sign * (border ? 0.62 : 1),
+        )
+        p.size = 0.55 + r() ** 3 * 1.03
+        p.tone = i % 3
+        p.light = (border ? 0.74 : 0.5) * (0.33 + r() * 0.67)
+        if (prev && hypot(prev.x - p.x, prev.y - p.y) < 0.05) ridges.push([prev, p, border])
+        prev = p
+        clouds[1].push(p)
+      }
+    }
+  }
+  function galaxy(a, d, s = 1) {
+    const v = (a * tau) / 4 + 4.4 * d + 0.42 + normal() * (0.12 + 0.108 * d) * s
+    return P(cos(v) * d, sin(v) * d, normal() * (0.086 - 0.055 * d) * s)
+  }
+  for (let mode = 0; mode < 2; mode++) {
+    const collection = clouds[mode],
+      mesh = []
+    for (let i = 0; i < (phone ? (mode ? 1800 : 4300) : mode ? 4200 : 9600); i++) {
+      const p = mode
+        ? sample(i % 100 < 87 ? 0 : i % 100 < 97 ? 1 : 2, i % 3 !== 0)
+        : galaxy(i % 4, 0.012 + r() ** 1.01 * 1.04, i % 7 === 0 ? 3.85 : 1.08)
+      p.size = 0.34 + r() ** 4 * 1.24
+      p.light = 0.17 + 0.76 * r() ** 2
+      p.tone = [0, 1, 0, 3, 2][i % 5]
+      if (i < (mode ? 630 : 730)) mesh.push(p)
+      collection.push(p)
+    }
+
+    // Spatial buckets for the fixed underlying mesh.
+    const grid = new Map()
+    for (const p of mesh) {
+      const x = Math.floor(p.x * 4),
+        y = Math.floor(p.y * 4),
+        z = Math.floor(p.z * 4),
+        near = []
+      for (let i = x - 1; i <= x + 1; i++)
+        for (let j = y - 1; j <= y + 1; j++)
+          for (let k = z - 1; k <= z + 1; k++) {
+            for (const a of grid.get([i, j, k].join()) || []) {
+              const d = (p.x - a.x) ** 2 + (p.y - a.y) ** 2 + (p.z - a.z) ** 2
+              if (d < (mode ? 0.051 : 0.044)) near.push({ a, d })
+            }
+          }
+      for (const { a } of near.sort((a, b) => a.d - b.d).slice(0, 3)) webs[mode].push([p, a, r()])
+      const key = [x, y, z].join()
+      if (!grid.has(key)) grid.set(key, [])
+      grid.get(key).push(p)
+    }
+  }
+  const result = { clouds, webs, ridges, sample, lights, color, P }
+  backgrounds.set(phone, result)
+  return result
+}
+// Work in CSS pixels so a pinch keeps its initial focal point under the fingers.
+function mapCamera(width, height, phone) {
+  const limit = phone ? 5 : 2.5
+  let z = 1,
+    x = 0,
+    y = 0
+  function view() {
+    return { z, x, y }
+  }
+  function resize(w, h) {
+    width = w
+    height = h
+    return move(z, x, y)
+  }
+  function move(scale, dx, dy) {
+    z = clamp(scale, 0.64, limit)
+    const extent = Math.min(width, height) * Math.max(0, z - 1) * 0.55
+    x = clamp(dx, -extent, extent)
+    y = clamp(dy, -extent, extent)
+    return view()
+  }
+  function focus(base, ratio, start, end = start) {
+    const next = clamp(base.z * ratio, 0.64, limit),
+      r = next / base.z
+    return move(
+      next,
+      end.x - width / 2 - (start.x - width / 2 - base.x) * r,
+      end.y - height * 0.51 - (start.y - height * 0.51 - base.y) * r,
+    )
+  }
+  return { view, move, resize, focus, limit }
+}
+// The portable demo can run in browsers with site storage disabled.
+let motionSetting
+function motionPreference(value) {
+  if (value) motionSetting = value
+  try {
+    if (value) sessionStorage.setItem('skyMotion', value)
+    else return sessionStorage.getItem('skyMotion')
+  } catch {
+    return motionSetting
+  }
+}
+
+function orbit({
+  box,
+  canvas: cv,
+  motion,
+  items,
+  mode,
+  select,
+  detail,
+  miss = () => {},
+  onZoom = () => {},
+  activity = () => false,
+}) {
+  const phone = box.classList.contains('radar'),
+    brain = mode === 'claude'
+  const { clouds, webs, ridges, sample, lights, color, P } = field(phone)
+  const c = cv.getContext('2d'),
+    reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const { points, edges } = geometry(items, mode, sample)
+  let active = points,
+    shown = new Set(points),
+    hot = null,
+    t = 0,
+    w,
+    h,
+    R,
+    last = 0,
+    drag,
+    yaw = 0,
+    tilt = 0,
+    frame,
+    visible = true
+  let spin = motionPreference() !== 'pause' && !reduced.matches
+  const camera = mapCamera(0, 0, phone)
+  let previousZoom
+  const bins = new Map(),
+    tip = document.createElement('div')
+  tip.className = 'orbitTip'
+  tip.hidden = true
+  box.append(tip)
+  const glowFactor = () => (active.length > 1600 ? 0.53 : active.length > 300 ? 0.78 : 1)
+  function glow(x, y, s, k, a) {
+    c.globalAlpha = min(1, a)
+    c.drawImage(lights[k], x - s, y - s, 2 * s, 2 * s)
+  }
+  function line(a, b) {
+    c.beginPath()
+    c.moveTo(a.X, a.Y)
+    c.lineTo(b.X, b.Y)
+    c.stroke()
+  }
+  function dot(x, y, s) {
+    c.beginPath()
+    c.arc(x, y, s, 0, tau)
+    c.fill()
+  }
+  function draw() {
+    if (!w || !h) return
+    const { z: zoom, x: offsetX, y: offsetY } = camera.view()
+    if (previousZoom !== zoom) {
+      previousZoom = zoom
+      onZoom(zoom, camera.limit)
+    }
+    const k = +brain,
+      angle = yaw + (brain ? 0.21 * sin(0.3 * t) : 0.056 * t),
+      b = tilt + (brain ? 0.04 * sin(0.45 * t) : 0.895 + 0.036 * sin(0.34 * t))
+    const u = cos(angle),
+      v = sin(angle),
+      l = cos(b),
+      s = sin(b),
+      radius = R * zoom
+    const m = cos(brain ? 0 : -0.237),
+      n = sin(brain ? 0 : -0.237),
+      cx = w / 2 + offsetX,
+      cy = h * 0.51 + offsetY
+    const weight = clamp(sqrt(radius / 308), 0.78, 1.32),
+      target = hot
+    function project(p) {
+      const x = brain ? p.x * u + p.z * v : p.x * u - p.y * v,
+        y = brain ? p.y : p.x * v + p.y * u
+      const z = brain ? p.z * u - p.x * v : p.z,
+        dy = y * l - z * s
+      p.d = y * s + z * l
+      p.q = 5.8 / (5.8 - p.d)
+      p.X = cx + (x * m - dy * n) * radius * p.q
+      p.Y = cy + (x * n + dy * m) * radius * p.q
+    }
+    c.clearRect(0, 0, w, h)
+    c.globalCompositeOperation = 'lighter'
+    glow(cx, cy, radius * 1.48, 0, brain ? 0.17 : 0.12)
+    if (!brain) {
+      c.save()
+      c.translate(cx, cy)
+      c.rotate(-0.237)
+      c.scale(1, max(0.14, abs(l)))
+      glow(0, 0, radius * 1.15, 0, 0.29)
+      glow(0, 0, radius * 0.55, 1, 0.2)
+      glow(0, 0, radius * 0.24, 0, 0.51)
+      glow(0, 0, radius * 0.1, 3, 0.65)
+      c.restore()
+      for (let i = 0; i < 4; i++)
+        for (let j = 1; j < 51; j++) {
+          const d = j / 52,
+            a = (i * tau) / 4 + 4.4 * d + 0.42,
+            p = P(cos(a) * d, sin(a) * d, 0)
+          project(p)
+          glow(p.X, p.Y, radius * (0.095 + d * 0.17), i % 2, 0.097 * (1 - d * 0.71))
+        }
+    } else {
+      glow(cx - 44, cy - radius * 0.18, radius * 1.04, 0, 0.16)
+      glow(cx + radius * 0.45, cy - 0.09 * radius, 0.78 * radius, 1, 0.27)
+    }
+    c.fillStyle = '#cae4ff'
+    for (const p of clouds[k]) {
+      project(p)
+      const a = p.size * weight * p.q,
+        light = p.light * clamp(0.79 + 0.53 * p.d, 0.16, 1.2) * (target ? 0.6 : 1)
+      c.globalAlpha = light
+      c.fillRect(p.X - a * 0.5, p.Y - a * 0.5, a, a)
+      if (a > 1.14) glow(p.X, p.Y, a * 4, p.tone, light * 0.57)
+    }
+    c.lineWidth = 0.62 * weight
+    for (const [a, d, j] of webs[k]) {
+      const f = max(0.18, 0.85 + (a.d + d.d) * 0.52)
+      c.strokeStyle = 'rgb(' + color[a.tone] + ')'
+      c.globalAlpha = (0.05 + 0.19 * j) * f * (target ? 0.46 : 1)
+      line(a, d)
+      if (j > 0.96) {
+        const t1 = (j * 100 + t * 0.33) % 1
+        glow(a.X + (d.X - a.X) * t1, a.Y + (d.Y - a.Y) * t1, 4 * weight, 3, 0.67 * sin(PI * t1))
+      }
+    }
+    if (brain) {
+      c.lineWidth = weight * 0.9
+      for (const [a, d, edge] of ridges) {
+        c.strokeStyle = edge ? '#94caff' : '#94aaff'
+        c.globalAlpha = (edge ? 0.38 : 0.32) * (0.65 + 0.64 * a.d) * (target ? 0.57 : 1)
+        line(a, d)
+      }
+    }
+    active.forEach(project)
+    bins.clear()
+    const scale = glowFactor()
+    const connected = new Set(target?.links || [])
+    for (const [a, d] of edges) {
+      if (!shown.has(a) || !shown.has(d)) continue
+      const focus = target === a.o || target === d.o
+      if (!focus && active.length > 1400) continue
+      c.globalAlpha = focus ? 0.72 : target ? 0.01 : 0.056 * scale
+      c.lineWidth = focus ? 1 : 0.58
+      c.strokeStyle = '#96ecff'
+      line(a, d)
+    }
+    for (const p of active) {
+      const key = Math.floor(p.X / 32) + ':' + Math.floor(p.Y / 32)
+      if (!bins.has(key)) bins.set(key, [])
+      bins.get(key).push(p)
+    }
+    for (const p of active) {
+      const x = p.X,
+        y = p.Y,
+        on = p.o === target,
+        related = target && connected.has(p.o.id)
+      const a = (phone ? 1.45 : 1) * (on ? 4.2 : (p.note ? 2.62 : 2.12) * scale) * weight * p.q,
+        kind = p.note ? 4 : 5
+      const power =
+        (on || related ? 1 : target ? 0.36 : 0.91 + 0.09 * cos(t + p.phase)) *
+        clamp(0.9 + 0.32 * p.d, 0.55, 1)
+      if (scale > 0.6 || on || related) glow(x, y, a * 7, kind, power * 0.47)
+      glow(x, y, a * 3, kind, power * 0.73)
+      c.globalAlpha = power
+      c.fillStyle = 'rgb(' + color[kind] + ')'
+      if (p.note) dot(x, y, a)
+      else {
+        c.beginPath()
+        c.moveTo(x, y - a * 1.45)
+        c.lineTo(x + a, y)
+        c.lineTo(x, y + a * 1.45)
+        c.lineTo(x - a, y)
+        c.closePath()
+        c.fill()
+      }
+      c.fillStyle = '#f7ffff'
+      dot(x, y, a * 0.56)
+      if (on) {
+        c.globalAlpha = 1
+        c.strokeStyle = '#fff'
+        c.lineWidth = 1
+        c.beginPath()
+        c.arc(x, y, 10, 0, tau)
+        c.stroke()
+      }
+    }
+    c.globalCompositeOperation = 'source-over'
+    c.globalAlpha = 1
+  }
+  function size() {
+    w = box.clientWidth
+    h = box.clientHeight
+    camera.resize(w, h)
+    const d = min(2, max(1, devicePixelRatio || 1))
+    cv.width = Math.round(w * d)
+    cv.height = Math.round(h * d)
+    c.setTransform(d, 0, 0, d, 0, 0)
+    R = brain ? min(w * (phone ? 0.47 : 0.449), h * 0.545) : min(w * (phone ? 0.45 : 0.438), h * 0.596)
+    draw()
+  }
+  function near(e) {
+    const rect = cv.getBoundingClientRect(),
+      x = e.clientX - rect.left,
+      y = e.clientY - rect.top
+    let best = null,
+      r = phone ? 24 : e.pointerType === 'touch' ? 20 : 11
+    for (let i = Math.floor(x / 32) - 1; i <= Math.floor(x / 32) + 1; i++)
+      for (let j = Math.floor(y / 32) - 1; j <= Math.floor(y / 32) + 1; j++)
+        for (const p of bins.get(i + ':' + j) || []) {
+          const d = hypot(p.X - x, p.Y - y)
+          if (d < r) {
+            r = d
+            best = p
+          }
+        }
+    return best
+  }
+  function highlight(p) {
+    if (hot === p?.o) return
+    hot = p?.o || null
+    tip.hidden = !hot
+    cv.style.cursor = hot ? 'pointer' : 'grab'
+    if (hot) {
+      tip.textContent =
+        hot.name + ' · ' + (hot.kind === 'note' ? (hot.links || []).length + ' linked' : 'Skill')
+      tip.style.left = clamp(p.X - tip.offsetWidth / 2, 8, w - tip.offsetWidth - 8) + 'px'
+      tip.style.top = max(4, p.Y - tip.offsetHeight - 16) + 'px'
+    }
+    draw()
+  }
+  function reset() {
+    t = yaw = tilt = 0
+    camera.move(1, 0, 0)
+    highlight(null)
+    draw()
+  }
+  let timer
+  const fingers = new Map()
+  function local(e) {
+    const rect = cv.getBoundingClientRect()
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top }
+  }
+  function span() {
+    const [a, b] = fingers.values()
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, length: max(1, hypot(a.x - b.x, a.y - b.y)) }
+  }
+  function startDrag(moved) {
+    const first = fingers.values().next().value
+    drag = first
+      ? { ...first, yaw, tilt, base: camera.view(), moved, pinch: fingers.size === 2 ? span() : null }
+      : null
+  }
+  function magnify(ratio, at = { x: w / 2, y: h * 0.51 }) {
+    camera.focus(camera.view(), ratio, at)
+    highlight(null)
+    draw()
+  }
+  cv.onpointerdown = (e) => {
+    if (e.button !== 0 || fingers.size >= 2) return
+    clearTimeout(timer)
+    fingers.set(e.pointerId, local(e))
+    cv.setPointerCapture(e.pointerId)
+    startDrag(fingers.size > 1)
+  }
+  cv.onpointermove = (e) => {
+    if (!fingers.has(e.pointerId)) {
+      if (e.pointerType === 'mouse' && !drag) highlight(near(e))
+      return
+    }
+    const pos = local(e)
+    fingers.set(e.pointerId, pos)
+    if (drag.pinch) {
+      const end = span()
+      camera.focus(drag.base, end.length / drag.pinch.length, drag.pinch, end)
+    } else {
+      const dx = pos.x - drag.x,
+        dy = pos.y - drag.y
+      if (hypot(dx, dy) > (e.pointerType === 'touch' ? 9 : 5)) drag.moved = true
+      if (!drag.moved) return
+      if (phone && drag.base.z > 1) camera.move(drag.base.z, drag.base.x + dx, drag.base.y + dy)
+      else {
+        yaw = drag.yaw + (dx * 4) / w
+        tilt = drag.tilt + (dy * 3) / h
+      }
+    }
+    highlight(null)
+    draw()
+  }
+  function finish(e, cancel) {
+    if (!fingers.delete(e.pointerId)) return
+    const tap = !cancel && !drag.moved && !fingers.size
+    const point = tap && near(e)
+    startDrag(true)
+    highlight(null)
+    clearTimeout(timer)
+    if (point) {
+      if (phone) select(point.o)
+      else timer = setTimeout(() => select(point.o), 240)
+    } else if (tap && phone) miss()
+  }
+  cv.onpointerup = (e) => finish(e, false)
+  cv.onpointercancel = cv.onlostpointercapture = (e) => finish(e, true)
+  cv.onpointerleave = () => highlight(null)
+  cv.ondblclick = () => {
+    clearTimeout(timer)
+    reset()
+  }
+  cv.onwheel = (e) => {
+    if (e.ctrlKey || e.metaKey) return
+    e.preventDefault()
+    magnify(Math.exp(-e.deltaY * 0.00145), local(e))
+  }
+  cv.tabIndex = 0
+  cv.removeAttribute('aria-hidden')
+  cv.setAttribute(
+    'aria-label',
+    'Rotate with arrows, plus or minus to zoom, Home to reset. Search to select a record.',
+  )
+  cv.onkeydown = (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') yaw += e.key === 'ArrowLeft' ? -0.14 : 0.14
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') tilt += e.key === 'ArrowUp' ? -0.14 : 0.14
+    else if (['+', '=', '-'].includes(e.key)) magnify(e.key === '-' ? 1 / 1.25 : 1.25)
+    else if (e.key === 'Home') reset()
+    else return
+    e.preventDefault()
+    draw()
+  }
+  function label() {
+    motion.dataset.paused = String(!spin)
+    motion.title = spin ? 'Pause motion' : 'Play motion'
+    motion.setAttribute('aria-label', motion.title)
+  }
+  motion.onclick = () => {
+    spin = !spin
+    motionPreference(spin ? 'play' : 'pause')
+    label()
+  }
+  function prefer() {
+    spin = !reduced.matches
+    label()
+  }
+  reduced.addEventListener('change', prefer)
+  function loop(now) {
+    if (
+      spin &&
+      (!phone || camera.view().z <= 1) &&
+      visible &&
+      !document.hidden &&
+      !detail?.open &&
+      !drag &&
+      !hot &&
+      now - last > 39
+    ) {
+      t += min(0.07, (now - last) / 1000) * (activity() ? 1.5 : 1)
+      last = now
+      draw()
+    }
+    frame = requestAnimationFrame(loop)
+  }
+  const ro = new ResizeObserver(size),
+    io = new IntersectionObserver((e) => {
+      visible = e[0].isIntersecting
+    })
+  ro.observe(box)
+  io.observe(box)
+  label()
+  size()
+  frame = requestAnimationFrame(loop)
+  function stop() {
+    cancelAnimationFrame(frame)
+    clearTimeout(timer)
+    ro.disconnect()
+    io.disconnect()
+    tip.remove()
+    reduced.removeEventListener('change', prefer)
+    fingers.clear()
+    cv.onlostpointercapture =
+      cv.onpointerdown =
+      cv.onpointerup =
+      cv.onpointercancel =
+      cv.onpointermove =
+      cv.onpointerleave =
+      cv.onwheel =
+      cv.ondblclick =
+      cv.onkeydown =
+      motion.onclick =
+        null
+  }
+  stop.filter = (list) => {
+    const ids = new Set(list)
+    active = points.filter((p) => ids.has(p.o))
+    shown = new Set(active)
+    highlight(null)
+    draw()
+  }
+  stop.zoom = magnify
+  stop.reset = reset
+  return stop
+}
+
+return {geometry, mapCamera, orbit}
+})()
+modules.orb = (() => {
+// A latitude mesh on a rippling sphere. Time comes from the caller so paused
+// audio, scrubbing and the recorded walkthrough produce the same frame.
+function paintOrb(canvas, phase, level, seconds, reduced = false) {
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+  const size = canvas.width
+  const t = reduced ? 0 : seconds
+  const power = reduced ? 0 : Math.min(1, Math.max(0, level))
+  const speaking = phase === 'Speaking'
+  const thinking = phase === 'Thinking'
+  const small = size < 400
+  const density = small ? 40 : 86
+  const colors = thinking ? ['#ffc4ed', '#ae8cff', '#7192ff']
+    : speaking ? ['#89fff0', '#55cfff', '#917bff'] : ['#d7caff', '#a28cff', '#6ee1ff']
+  ctx.clearRect(0, 0, size, size)
+  ctx.save()
+  ctx.translate(size / 2, size / 2)
+  ctx.scale(size / 500, size / 500)
+  const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, 245)
+  glow.addColorStop(0, colors[2] + '10')
+  glow.addColorStop(.54, colors[1] + '24')
+  glow.addColorStop(1, colors[1] + '00')
+  ctx.fillStyle = glow
+  ctx.fillRect(-250, -250, 500, 500)
+  ctx.globalCompositeOperation = 'lighter'
+  const tilt = .42 + Math.sin(t * .53) * .19
+  const cos = Math.cos(tilt), sin = Math.sin(tilt)
+  const scale = 147 + 4 * Math.sin(t * 2) + power * 17
+  ctx.rotate(-.43 + .12 * Math.sin(t * .46))
+  for (let j = 0; j < density; j++) {
+    const lat = (j / density - .5) * Math.PI
+    const y = Math.sin(lat), radius = Math.cos(lat)
+    const count = Math.ceil(2.35 * density * radius)
+    ctx.fillStyle = colors[Math.floor(3 * j / density)]
+    for (let i = 0; i < count; i++) {
+      const angle = 2 * Math.PI * i / count + t * .24 + lat * .7
+      const x = radius * Math.cos(angle), z = radius * Math.sin(angle)
+      const wave = Math.sin(4 * angle + 6 * lat - 2 * t) * radius
+      const swell = Math.cos(3 * angle - 7 * lat + 1.65 * t) * radius
+      const r = scale + (10 + 13 * power) * wave + (9 + 7 * power) * swell
+      const height = y * r + 12 * wave
+      const depth = z * r * cos + height * sin
+      const perspective = 840 / (840 - depth)
+      const dot = (small ? 3.2 : 1.48) * perspective * (1 + wave * .26)
+      ctx.globalAlpha = Math.min(.95, .19 + .51 * (depth / 400 + .5) ** 2 + .24 * wave ** 2)
+      ctx.fillRect(x * r * perspective, (height * cos - z * r * sin) * perspective, dot, dot)
+    }
+  }
+  // Orbital trails accelerate while the response is pending.
+  for (let k = 0; k < 3; k++) {
+    ctx.save()
+    ctx.rotate(.13 * k + .06 * Math.sin(t + k))
+    ctx.fillStyle = colors[k]
+    const path = 213 + k * 5 + 6 * power
+    for (let i = 0; i < 300; i++) {
+      const u = i / 300
+      const a = k * 2.094 + t * (thinking ? 1.85 : .65) - u * 4
+      const x = path * Math.cos(a), y = path * (.22 + k * .06) * Math.sin(a)
+      ctx.globalAlpha = (1 - u) ** 2 * (y < 0 && Math.abs(x) < scale ? .16 : .89)
+      const d = i < 3 ? 4.5 : small ? 2 : 1.35
+      ctx.fillRect(x, y, d, d)
+    }
+    ctx.restore()
+  }
+  ctx.restore()
+}
+
+return {paintOrb}
+})()
+modules.narration = (() => {
+const intro = 6.6
+const timing = [[0.08, 1.2], [1.38, 4.22], [4.44, 10.22], [10.69, 18.96], [19.27, 24.77], [25.09, 32.97], [33.35, 37.7399], [38.1999, 48.0799], [48.3299, 51.6099], [51.9299, 58.8399], [59.0899, 61.4099], [61.8599, 69.8499], [70.2899, 71.5299]]
+const levels = [0, 0, 1, 9, 37, 76, 100, 100, 100, 100, 100, 100, 100, 100, 100, 98, 100, 100, 100, 100, 79, 59, 50, 45, 40, 35, 28, 20, 14, 10, 8, 6, 4, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 16, 45, 81, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 96, 84, 83, 89, 87, 77, 59, 40, 27, 15, 9, 4, 3, 2, 1, 1, 2, 3, 27, 75, 100, 100, 100, 100, 75, 64, 91, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 69, 49, 58, 78, 95, 100, 100, 100, 89, 59, 35, 33, 52, 70, 81, 85, 91, 87, 76, 58, 42, 31, 24, 18, 11, 6, 2, 1, 0, 0, 0, 0, 0, 0, 0, 1, 5, 21, 55, 100, 100, 100, 100, 100, 88, 80, 100, 100, 100, 100, 100, 100, 100, 84, 82, 100, 100, 96, 98, 100, 100, 100, 100, 91, 55, 30, 40, 78, 100, 100, 100, 96, 67, 71, 100, 100, 100, 100, 100, 100, 88, 59, 40, 30, 28, 27, 26, 21, 14, 8, 5, 3, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 8, 31, 68, 100, 100, 100, 100, 81, 66, 81, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 98, 87, 97, 100, 100, 100, 100, 100, 100, 94, 69, 57, 53, 64, 95, 100, 100, 100, 93, 59, 45, 60, 89, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 98, 81, 78, 86, 94, 93, 91, 92, 100, 100, 100, 100, 100, 100, 100, 100, 91, 79, 75, 76, 72, 64, 53, 47, 43, 41, 39, 38, 38, 36, 32, 25, 16, 8, 4, 2, 2, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 22, 47, 74, 86, 89, 86, 86, 89, 99, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 82, 60, 41, 30, 23, 19, 13, 7, 3, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 16, 53, 93, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 72, 47, 48, 61, 88, 100, 100, 100, 100, 100, 100, 100, 84, 76, 87, 100, 100, 100, 100, 100, 100, 100, 88, 76, 77, 93, 100, 100, 100, 100, 100, 100, 100, 100, 100, 97, 84, 72, 57, 44, 32, 22, 14, 10, 7, 4, 2, 1, 0, 0, 0, 1, 1, 2, 4, 6, 8, 8, 7, 10, 42, 77, 100, 100, 100, 100, 100, 100, 96, 100, 100, 100, 100, 100, 100, 100, 100, 100, 99, 88, 82, 85, 100, 100, 100, 100, 100, 100, 98, 89, 75, 61, 58, 64, 74, 85, 100, 100, 100, 99, 75, 63, 60, 52, 39, 24, 17, 11, 7, 3, 1, 1, 0, 1, 1, 1, 3, 5, 8, 10, 11, 12, 24, 48, 85, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 99, 69, 58, 67, 90, 100, 100, 100, 100, 100, 100, 98, 96, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 85, 66, 43, 26, 28, 54, 91, 100, 100, 98, 68, 41, 25, 25, 32, 35, 30, 20, 10, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 24, 62, 100, 100, 100, 100, 100, 100, 100, 91, 66, 47, 40, 47, 67, 87, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 93, 78, 76, 71, 51, 29, 27, 58, 100, 100, 100, 100, 100, 73, 43, 44, 68, 97, 100, 100, 95, 75, 58, 43, 37, 34, 32, 28, 24, 19, 13, 7, 4, 4, 5, 5, 6, 6, 6, 5, 4, 5, 13, 30, 65, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 94, 69, 45, 62, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 69, 48, 48, 74, 100, 100, 100, 100, 96, 70, 67, 89, 100, 100, 100, 100, 100, 98, 82, 74, 95, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 97, 66, 46, 41, 44, 50, 60, 84, 100, 100, 100, 100, 75, 49, 39, 32, 24, 17, 13, 11, 7, 4, 2, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 30, 75, 100, 100, 100, 100, 92, 100, 100, 100, 100, 96, 66, 40, 21, 14, 21, 39, 51, 56, 47, 34, 24, 16, 10, 4, 1, 0, 0, 0, 0, 0, 1, 2, 6, 10, 14, 17, 17, 18, 32, 60, 95, 100, 100, 100, 100, 100, 100, 91, 78, 80, 80, 87, 100, 100, 100, 100, 89, 73, 87, 100, 100, 100, 100, 100, 100, 100, 100, 60, 42, 57, 88, 100, 94, 90, 93, 100, 97, 88, 79, 86, 100, 100, 100, 100, 100, 84, 77, 96, 100, 100, 100, 100, 100, 100, 100, 86, 69, 70, 82, 92, 92, 79, 69, 76, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 83, 70, 65, 74, 90, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 77, 58, 43, 34, 26, 21, 20, 26, 35, 41, 38, 27, 14, 5, 2, 1, 1, 1, 1, 1, 3, 5, 8, 10, 11, 10, 9, 13, 39, 81, 100, 100, 100, 100, 100, 100, 100, 100, 100, 76, 64, 78, 100, 100, 100, 100, 100, 99, 86, 73, 64, 57, 59, 73, 88, 91, 80, 73, 72, 74, 72, 85, 100, 100, 100, 98, 67, 67, 86, 99, 100, 96, 96, 96, 91, 74, 59, 60, 86, 100, 100, 100, 100, 80, 46, 27, 22, 24, 25, 21, 19, 20, 23, 21, 15, 7, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 21, 57, 100, 100, 100, 100, 100, 100, 97, 75, 52, 34, 22, 14, 8, 5, 3, 2, 2, 1, 7, 35, 70, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 92, 75, 74, 85, 100, 100, 100, 84, 60, 67, 97, 100, 100, 100, 79, 64, 79, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 89, 70, 49, 32, 20, 13, 8, 5, 18, 46, 82, 100, 100, 92, 100, 100, 100, 100, 79, 42, 39, 64, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 95, 83, 69, 51, 43, 44, 51, 54, 50, 42, 35, 28, 23, 18, 15, 10, 6, 4, 3, 3, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16, 51, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 71, 50, 51, 66, 84, 100, 100, 100, 100, 100, 100, 100, 100, 76, 53, 47, 56, 74, 93, 100, 100, 100, 100, 100, 100, 100, 100, 80, 51, 55, 87, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 95, 91, 93, 98, 95, 89, 76, 64, 53, 49, 46, 47, 48, 50, 53, 55, 58, 59, 66, 83, 100, 100, 100, 100, 81, 61, 49, 50, 64, 89, 97, 91, 78, 75, 92, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 92, 55, 30, 19, 20, 22, 20, 13, 6, 2, 1, 1, 1, 1, 2, 3, 4, 5, 4, 3, 25, 72, 100, 100, 100, 100, 100, 100, 100, 95, 73, 81, 100, 100, 100, 100, 100, 100, 98, 58, 52, 80, 100, 100, 100, 83, 58, 44, 60, 99, 100, 100, 100, 100, 100, 70, 40, 26, 21, 16, 30, 60, 95, 100, 100, 83, 66, 57, 54, 57, 63, 71, 92, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 84, 100, 100, 100, 100, 100, 98, 73, 61, 65, 82, 97, 100, 100, 100, 100, 100, 95, 89, 81, 71, 59, 48, 37, 27, 17, 9, 4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 17, 44, 89, 100, 100, 100, 100, 100, 84, 72, 70, 83, 100, 100, 100, 100, 100, 96, 99, 100, 100, 100, 100, 100, 100, 100, 100, 92, 83, 96, 100, 100, 100, 73, 63, 76, 100, 100, 100, 86, 65, 44, 38, 45, 58, 70, 87, 100, 100, 92, 71, 53, 40, 31, 22, 16, 12, 8, 4, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 5, 13, 23, 55, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 78, 86, 100, 100, 100, 100, 100, 98, 79, 70, 57, 61, 89, 100, 100, 100, 100, 100, 99, 82, 65, 51, 50, 64, 81, 87, 87, 90, 97, 93, 85, 81, 92, 99, 99, 92, 86, 81, 80, 83, 91, 100, 100, 100, 100, 100, 100, 77, 59, 59, 63, 65, 69, 76, 82, 83, 89, 100, 100, 100, 81, 54, 34, 33, 44, 61, 70, 70, 60, 46, 32, 21, 13, 8, 4, 3, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 30, 70, 100, 100, 91, 59, 47, 61, 87, 100, 100, 100, 100, 100, 88, 61, 40, 29, 19, 13, 6, 3, 1, 1, 1, 1, 3, 5, 7, 8, 9, 10, 25, 52, 87, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 93, 93, 100, 100, 100, 85, 53, 50, 82, 100, 100, 100, 100, 82, 51, 39, 63, 100, 100, 100, 100, 100, 100, 97, 100, 100, 100, 100, 100, 83, 59, 46, 41, 37, 50, 75, 100, 100, 100, 100, 100, 100, 96, 85, 82, 90, 92, 82, 68, 54, 49, 47, 53, 56, 55, 66, 100, 100, 100, 100, 100, 100, 99, 69, 47, 33, 24, 18, 14, 10, 6, 3, 2, 3, 3, 4, 4, 4, 4, 9, 22, 48, 90, 100, 100, 100, 100, 100, 100, 100, 92, 100, 100, 100, 100, 100, 75, 66, 87, 100, 100, 100, 100, 100, 100, 78, 57, 68, 100, 100, 100, 100, 100, 100, 100, 100, 78, 67, 82, 100, 100, 100, 100, 100, 100, 85, 69, 76, 91, 92, 78, 61, 55, 53, 64, 83, 100, 100, 100, 100, 100, 76, 55, 57, 82, 100, 100, 97, 66, 38, 19, 10, 8, 9, 7, 5, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 8, 24, 48, 83, 100, 100, 100, 100, 83, 65, 82, 100, 100, 100, 100, 100, 77, 54, 60, 91, 100, 100, 100, 100, 100, 100, 100, 90, 77, 73, 64, 51, 43, 42, 39, 33, 40, 66, 100, 100, 100, 81, 51, 39, 53, 75, 83, 71, 48, 47, 67, 97, 100, 100, 100, 100, 88, 73, 53, 32, 16, 7, 4, 3, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 14, 49, 96, 100, 100, 100, 100, 100, 100, 98, 91, 99, 100, 100, 83, 56, 40, 35, 38, 41, 36, 26, 14, 5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 19, 40, 74, 100, 100, 100, 100, 100, 97, 76, 61, 50, 34, 21, 43, 85, 100, 100, 100, 100, 100, 100, 100, 100, 99, 95, 100, 100, 100, 91, 73, 69, 69, 65, 57, 46, 37, 28, 21, 14, 9, 5, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21, 59, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 95, 66, 47, 35, 33, 45, 70, 94, 99, 86, 61, 38, 24, 24, 34, 42, 41, 31, 18, 8, 3, 2, 1, 3, 17, 41, 71, 93, 97, 82, 59, 49, 63, 88, 100, 100, 100, 100, 100, 83, 47, 41, 57, 77, 69, 50, 26, 26, 48, 83, 100, 100, 100, 100, 100, 84, 71, 87, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 82, 65, 60, 69, 92, 100, 100, 100, 100, 100, 100, 100, 100, 100, 90, 66, 50, 40, 35, 43, 56, 67, 77, 89, 100, 100, 100, 99, 90, 86, 80, 75, 67, 60, 55, 51, 47, 41, 37, 41, 51, 70, 90, 100, 100, 83, 57, 37, 25, 15, 9, 5, 3, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 34, 79, 100, 100, 100, 100, 89, 69, 73, 92, 100, 100, 100, 100, 99, 87, 91, 98, 94, 77, 59, 47, 39, 35, 30, 25, 17, 10, 5, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+const replay = [{"text": "Hey Atlas!", "source": ""}, {"text": "Good morning, sir. What can I help you with today?", "source": ""}, {"text": "Can we pick up the bike forecast? I was thinking we could just switch to the neural net on rainy days.", "source": "comparison"}, {"text": "I see why. It made fewer errors in the rain. But the vans leave at seven. How would we know it’s going to rain at eight?", "source": "weather"}, {"text": "Oh, we’d only have the forecast. So we should probably test it with what we knew at seven.", "source": "weather"}, {"text": "Exactly. And let’s compare it with the simpler model on those same mornings. That’ll tell us if switching is worth it.", "source": "switchtest"}, {"text": "Hang on, did we actually check rainy mornings, or just every hour it rained?", "source": "sample"}, {"text": "Your notes say 24 rainy hours across the whole week. The network was off by seven bikes an hour, and the simpler model by ten.", "source": "rain"}, {"text": "So one big storm could be doing most of the work here.", "source": "sample"}, {"text": "It could. How about we break the results down by storm, so we can see if that advantage holds up?", "source": "blocks"}, {"text": "Can you pull up the note with the test we planned?", "source": "switchtest"}, {"text": "Here it is. “Test the weather rule.” Use week eight, and count the false alarms and missed showers too.", "source": "switchtest"}, {"text": "Thanks, Atlas.", "source": ""}]
+const audioSrc = audioURL
+
+return {intro, timing, levels, replay, audioSrc}
+})()
+modules.voice = (() => {
+const { paintOrb } = modules.orb
+const { prompts, byId } = modules.workspace
+const { levels, timing, audioSrc, intro, replay } = modules.narration
+
+function guidedLines() {
+  const lines = []
+  for (let q = prompts[0]; q; q = q.followUp) {
+    const source = q.refs[lines.length === 0 || lines.length === 8 ? 1 : 0]
+    lines.push({ text: q.question, source }, { text: q.answer, source })
+  }
+  return lines
+}
+const lines = replay ?? guidedLines()
+
+function voiceFrame(time) {
+  const cue = Math.max(0, timing.findLastIndex(([start]) => start <= time))
+  const turn = Math.floor(cue / 2)
+  const reply = cue % 2 === 1
+  const gap = time >= timing[cue][1]
+  const waiting = !reply && cue + 1 < timing.length
+  const phase = gap ? (waiting ? 'Thinking' : 'Listening') : reply ? 'Speaking' : 'Listening'
+  return { turn, reply, phase, level: gap ? 0 : (levels[Math.floor(time * 30)] || 0) / 100 }
+}
+
+const clock = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0')
+function voice(view, model, playing) {
+  view.innerHTML = `<section class="voiceStage" aria-label="Synthetic voice conversation">
+    <div class="vHead"><a href="#home">‹ &nbsp; Home</a><span>Bike demand</span><small>${model} · Scripted replay</small></div>
+    <div class="vScene">
+      <div class="vArt"><canvas width="920" height="920" aria-hidden="true"></canvas>
+        <span class="vPhase"></span></div>
+      <div class="vScript">
+        <small class="vWho"></small>
+        <p class="vWords" aria-live="polite"></p>
+        <button class="vSource"><span>Source</span><strong></strong> ↗</button>
+      </div>
+    </div>
+    <div class="vControls">
+      <button class="vPlay" aria-label="Play conversation">▶</button>
+      <button class="vBack" aria-label="Previous exchange">❮</button>
+      <span class="vClock"></span>
+      <input type="range" min="0" max="65.4" step="0.05" value="0" aria-label="Conversation position">
+      <span class="vDuration">1:05</span>
+      <button class="vNext" aria-label="Next exchange">❯</button>
+      <button class="vMute">Mute</button>
+    </div>
+    <p class="vFine">Synthetic notes and voices · No microphone or live model</p>
+    <details class="vTranscript"><summary>Read the conversation</summary>
+      ${lines.map((line, i) => `<p><b>${i % 2 ? 'Atlas' : 'Analyst'}</b> ${line.text}</p>`).join('')}
+    </details>
+  </section>`
+  const el = selector => view.querySelector(selector)
+  const stage = el('.voiceStage'), canvas = el('canvas'), slider = el('input')
+  const play = el('.vPlay'), mute = el('.vMute'), source = el('.vSource')
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const audio = playing || new Audio(audioSrc)
+  const position = () => Math.max(0, audio.currentTime - intro)
+  const dialog = document.querySelector('dialog')
+  let raf, previous, lastPhase, lastTime
+  function draw() {
+    cancelAnimationFrame(raf)
+    const time = position()
+    const { turn, reply, phase, level } = voiceFrame(time)
+    const key = turn * 2 + Number(reply)
+    if (key !== previous) {
+      previous = key
+      el('.vWho').textContent = (reply ? 'Atlas' : 'Analyst') + '   /   0' + (turn + 1)
+      const line = lines[key]
+      el('.vWords').textContent = line.text
+      source.hidden = !line.source
+      if (line.source) {
+        source.dataset.note = line.source
+        source.querySelector('strong').textContent = byId.get(line.source).name
+      }
+      el('.vNext').disabled = (turn + 1) * 2 >= lines.length
+    }
+    const label = audio.ended ? 'Complete' : audio.paused ? (time ? 'Paused' : 'Voice preview') : phase
+    if (label !== lastPhase) {
+      lastPhase = label
+      stage.dataset.phase = label
+      el('.vPhase').textContent = label
+      play.textContent = audio.ended ? '↻' : audio.paused ? '▶' : 'Ⅱ'
+      play.setAttribute('aria-label', (audio.ended ? 'Replay' : audio.paused ? 'Play' : 'Pause') + ' conversation')
+      lastTime = undefined
+    }
+    if (lastTime === undefined || (!reduced.matches && time !== lastTime)) {
+      paintOrb(canvas, phase, level, time, reduced.matches)
+      lastTime = time
+    }
+    slider.value = time
+    el('.vClock').textContent = clock(time)
+    el('.vBack').disabled = time === 0
+    if (!audio.paused && !audio.ended) raf = requestAnimationFrame(draw)
+  }
+  function seek(t) {
+    audio.currentTime = intro + t + (t > 0 ? 0.00001 : 0)
+    draw()
+  }
+  play.onclick = () => {
+    if (!audio.paused && !audio.ended) return audio.pause()
+    if (audio.ended || audio.currentTime < intro) seek(0)
+    audio.play().catch(() => {
+      if (stage.isConnected) el('.vFine').textContent = 'Could not play audio. Try again or read the exchange in Guided chat.'
+    })
+  }
+  slider.oninput = () => seek(Number(slider.value))
+  for (const [selector, delta] of [['.vBack', -1], ['.vNext', 1]]) {
+    el(selector).onclick = () => {
+      const index = Math.max(0, Math.min(Math.floor((lines.length - 1) / 2), voiceFrame(position()).turn + delta))
+      seek(timing[index * 2][0])
+    }
+  }
+  mute.onclick = () => {
+    audio.muted = !audio.muted
+    mute.textContent = audio.muted ? 'Unmute' : 'Mute'
+  }
+  const pause = () => audio.pause()
+  const overlay = new MutationObserver(() => { if (dialog.open) pause() })
+  overlay.observe(dialog, { attributes: true, attributeFilter: ['open'] })
+  window.addEventListener('pagehide', pause)
+  audio.onplay = audio.onpause = audio.onended = audio.onseeked = draw
+  audio.onloadedmetadata = () => {
+    if (!Number.isFinite(audio.duration)) return
+    slider.max = audio.duration - intro
+    el('.vDuration').textContent = clock(audio.duration - intro)
+  }
+  if (audio.readyState) audio.onloadedmetadata()
+  draw()
+  if (playing && audio.paused) play.click()
+  return () => {
+    overlay.disconnect()
+    window.removeEventListener('pagehide', pause)
+    audio.onplay = audio.onpause = audio.onended = audio.onseeked = audio.onloadedmetadata = null
+    pause()
+    cancelAnimationFrame(raf)
+  }
+}
+
+return {voiceFrame, voice}
+})()
+modules.app = (() => {
+const { intro, audioSrc, levels } = modules.narration
+const { voice } = modules.voice
+const { orbit } = modules.sky
+const { projects, records, byId, tasks, prompts, activity, forecastScore } = modules.workspace
+
+const $ = (s) => document.querySelector(s)
+const view = $('#view'),
+  modal = $('dialog')
+const key = 'atlas:' + document.documentElement.dataset.run
+const duration = Math.round(intro + levels.length / 30)
+const tourTitle = `▶ Play walkthrough · ${Math.floor(duration / 60)}:${String(duration % 60).padStart(2, '0')}`
+const standalone = document.documentElement.hasAttribute('data-tour')
+const state = (!standalone && JSON.parse(sessionStorage.getItem(key) || 'null')) || {
+  mode: 'codex',
+  done: [],
+  question: null,
+  project: 'all',
+}
+function save() {
+  if (!standalone) sessionStorage.setItem(key, JSON.stringify(state))
+}
+let map
+let revealLibrary = false
+const paths = {
+  home: 'M3 10 12 3l9 7v11h-7v-7h-4v7H3z',
+  workspace: 'M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 15h7v6h-7z',
+  chat: 'M21 11a9 8 0 0 1-9 8H8l-5 3 1.6-6A9 8 0 1 1 21 11ZM8 10h8m-8 4h5',
+  arrow: 'M4 12h16m-6-6 6 6-6 6',
+  note: 'M5 3h10l4 4v14H5zM14 3v6h5M9 13h6m-6 4h4',
+  skill: 'M12 2c1 7 3 9 10 10-7 1-9 3-10 10-1-7-3-9-10-10 7-1 9-3 10-10Z',
+  trend: 'M3 18l6-7 4 3 8-10m-6 0h6v6',
+  vision: 'M2 12Q12 -3 22 12 12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  layers: 'M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5',
+  pulse: 'M2 12h5l3-9 4 18 3-9h5',
+  codex: 'M12 1l2.4 8.6L23 12l-8.6 2.4L12 23l-2.4-8.6L1 12l8.6-2.4Z',
+  claude: 'M12 2v20M2 12h20M5 5l14 14m0-14L5 19M8 3l8 18M3 16l18-8M3 8l18 8M8 21l8-18',
+  reset: 'M4 10a8 8 0 1 1 1 7M4 4v6h6',
+  check: 'M4 12l5 5L20 6',
+  info: 'M12 11v6M12 7v.5M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0',
+}
+function icon(name) {
+  return `<svg aria-hidden="true" viewBox="0 0 24 24" class="i ${name}"><path d="${paths[name]}"/></svg>`
+}
+const names = ['trend', 'vision', 'layers', 'pulse']
+for (const a of document.querySelectorAll('nav a'))
+  a.insertAdjacentHTML('afterbegin', icon(a.hash.slice(1)))
+$('#about').insertAdjacentHTML('beforeend', icon('info'))
+const skills = records.filter((r) => r.kind === 'skill')
+const notes = records.filter((r) => r.kind === 'note')
+const modes = { codex: 'ChatGPT · Astra', claude: 'Claude · Opus' }
+function switcher() {
+  return `<div class="modes" role="group" aria-label="Assistant view">${Object.entries(modes)
+    .map(
+      ([m, name]) =>
+        `<button data-mode="${m}" aria-pressed="${state.mode === m}">${icon(m)}${name}</button>`,
+    )
+    .join('')}</div>`
+}
+function task(t) {
+  const done = state.done.includes(t.source)
+  return `<div class="task"><button class="tick" data-task="${t.source}" aria-pressed="${done}" aria-label="Complete: ${t.title}">${done ? icon('check') : ''}</button>
+ <button class="taskOpen" data-note="${t.source}">${t.title}<small>${done ? 'Completed' : t.due} · ${projects[byId.get(t.source).project].name}</small></button></div>`
+}
+function chart({ label, days }, index) {
+  return `<div class="chart series${index}"><div><span>${label}</span><b>${days.reduce((a, b) => a + b)}</b></div>
+ <div class="heat" aria-label="12 weeks of synthetic activity">${days.map((n, i) => `<i data-n="${n}" title="Week ${1 + Math.floor(i / 7)}, ${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][i % 7]} · ${n} ${label.toLowerCase()}"></i>`).join('')}</div></div>`
+}
+function projectButton(p, i) {
+  return `<button class="project p${i}" data-project="${i}"><span class="tile">${icon(names[i])}</span><span>${p.name}<small>${p.area}</small></span>${icon('arrow')}</button>`
+}
+function noteLink(r) {
+  return `<button class="noteLink" data-note="${r.id}">${icon(r.kind)}<span>${r.name}</span>${icon('arrow')}</button>`
+}
+function home() {
+  view.innerHTML = `<div class="dashboard">
+ <aside class="left"><section><div class="line"><h2>Priorities</h2><small>${state.done.length} / ${tasks.length} done</small></div>${tasks.map(task).join('')}</section>
+ <section class="activity"><div class="line"><h2>Activity</h2><small>12 weeks</small></div>${activity.map(chart).join('')}<small class="caption">Synthetic activity</small></section></aside>
+ <section class="center">
+ ${switcher()}
+ <button class="homeTalk" id="talk">
+  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 10v4m4-8v12m4-16v20m4-17v14m4-11v8m4-6v4"/></svg>
+  <span>Talk with ${state.mode === 'codex' ? 'Astra' : 'Opus'}</span>
+  <small>Bike demand · Voice demo</small>${icon('arrow')}
+ </button>
+ <div class="map" id="graph"><canvas></canvas></div>
+ <div class="mapbar">
+ <button data-filter="note"><i></i>${notes.length} notes</button><button data-filter="skill"><i></i>${skills.length} skills</button>
+ <span class="divider"></span><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button>
+ <button id="reset" title="Reset map" aria-label="Reset map">${icon('reset')}</button><button id="motion"></button></div>
+ <small class="hint"><span class="desktop">Drag to rotate · Scroll to zoom · Select a point to explore</span><span class="touch">Drag to rotate · Pinch to zoom · Tap a point</span></small>
+ </section>
+ <aside class="right"><section><div class="line"><h2>Projects &amp; Study</h2></div>${projects.map(projectButton).join('')}</section>
+ <section class="skills"><div class="line"><h2>Skills</h2><button data-filter="skill">View all ${skills.length} ${icon('arrow')}</button></div>${skills.slice(0, 5).map(noteLink).join('')}</section></aside>
+ </div>
+ <div class="tourBar">
+  <button class="experiment" id="forecast">${icon('trend')}Test the forecast</button>
+  <button class="watch" id="tour">${tourTitle}</button>
+ </div>`
+  $('#talk').onclick = () => openVoice()
+  $('#tour').onclick = playTour
+  $('#forecast').onclick = tryForecast
+  const box = $('#graph')
+  if (matchMedia('(max-width: 720px)').matches) box.classList.add('radar')
+  map = orbit({
+    box,
+    canvas: $('canvas'),
+    motion: $('#motion'),
+    items: records,
+    mode: state.mode,
+    select: showNote,
+    detail: modal,
+  })
+  $('canvas').setAttribute(
+    'aria-label',
+    'Use arrow keys to rotate, plus and minus to zoom. Browse the same records in Workspace.',
+  )
+  $('#plus').onclick = () => map.zoom(1.25)
+  $('#minus').onclick = () => map.zoom(0.8)
+  $('#reset').onclick = () => map.reset()
+}
+function workspace() {
+  const group = state.project
+  const i = Number(group)
+  const project = projects[i]
+  const list = records.filter((r) => group === 'all' || group === r.kind || i === r.project)
+  const heading = project?.name || { all: 'All records', note: 'Study notes', skill: 'Skills' }[group]
+  view.innerHTML = `<div class="inner"><div class="line"><h1>Workspace</h1><a href="#chat">Guided chat ${icon('arrow')}</a></div>
+ <div class="work"><aside><section><h2>Projects &amp; Study</h2>${projects.map(projectButton).join('')}</section>
+ <section><h2>Priorities</h2>${tasks.map(task).join('')}</section></aside>
+ <section class="library"><div class="filters">${['all', 'note', 'skill'].map((f, j) => `<button aria-pressed="${group === f}" data-filter="${f}">${['All', 'Notes', 'Skills'][j]}</button>`).join('')}</div>
+ <h2>${heading} <small>${list.length}</small></h2>
+ ${project ? `<p>${project.goal}</p>` : ''}
+ <div class="shelf">${list.map((r) => `<button data-note="${r.id}" class="entry"><small>${icon(r.kind)}${r.kind} · ${projects[r.project].name}</small><strong>${r.name}</strong><span>${r.text}</span></button>`).join('')}</div>
+ </section></div></div>`
+}
+function chat() {
+  const history = []
+  let q = prompts[state.question]
+  for (let i = 0; i < state.depth && q?.followUp; i++) {
+    history.push(q)
+    q = q.followUp
+  }
+  view.innerHTML = `<div class="inner"><div class="line"><h1>Guided chat</h1>${switcher()}</div>
+ <div class="conversation"><section class="questions"><a class="vLink" href="#voice">◖ &nbsp; Voice demo · Bike demand</a><h2>Choose a conversation</h2>${prompts.map((p, i) => `<button data-question="${i}" aria-pressed="${state.question === i}">${p.question}${icon('arrow')}</button>`).join('')}<a class="watch" href="#home">‹ Back to Home</a></section>
+ <section class="thread" aria-live="polite">
+ ${history.length ? `<button class="earlier" data-previous>‹ Previous turn · ${history.at(-1).answer}</button>` : ''}
+ ${q ? `<div class="bubble">${q.question}</div>` : ''}
+ <div class="speaker">${icon(state.mode)}${modes[state.mode]} <small>Guided demo</small></div>
+ ${q ? `<small class="label">Sample response</small><p>${q.answer}</p>${q.next ? `<p>${q.next}</p>` : ''}<div class="sources"><h2>Sources</h2>${q.refs.map((id) => noteLink(byId.get(id))).join('')}</div>` : `<h2>Explore the sample workspace</h2><p>Choose a prompt to trace a project decision back to its study notes. Open a source to see how it connects to the rest of the map.</p>`}
+ ${q?.followUp ? `<button class="follow" data-next><span><small>Continue the conversation</small>${q.followUp.question}</span>${icon('arrow')}</button>` : ''}
+ <small class="caption">Prewritten replies from synthetic notes. No live model calls.</small></section></div></div>`
+}
+function dialog(title, eyebrow, body) {
+  $('#preview').innerHTML =
+    `<small class="label">${eyebrow}</small><h2 id="modalTitle">${title}</h2>${body}`
+  if (!modal.open) modal.showModal()
+  modal.scrollTop = 0
+  $('.close').focus()
+}
+function tryForecast() {
+  stopTour()
+  dialog('When should we switch models?', 'Bike demand · Synthetic experiment', `
+    <div class="experimentBody">
+      <p>The vans leave at 7 am. Use the neural net when the forecast predicts rain and Lasso otherwise. How many wrong calls can we afford?</p>
+      <label for="missed">Missed showers <span><b id="wetCount"></b> / 24 rainy hours</span></label>
+      <input id="missed" type="range" min="0" max="24" value="6">
+      <label for="alarms">False alarms <span><b id="dryCount"></b> / 144 dry hours</span></label>
+      <input id="alarms" type="range" min="0" max="144" value="12">
+      <div class="estimate" aria-live="polite" aria-atomic="true">
+        <small>Estimated error in bikes per hour · Lower is better</small>
+        <div><span>Always Lasso</span><strong id="baseline"></strong></div>
+        <div><span>Switch on forecast</span><strong id="switched"></strong></div>
+        <p id="decision"></p>
+      </div>
+      <small>Each hour uses the average error for its weather. This is a simulation using the sample week.</small>
+      <div class="experimentLinks">
+        <button data-note="switchtest">${icon('note')}Open test note</button>
+        <button id="retry">${icon('reset')}Reset</button>
+      </div>
+    </div>`)
+  const missed = $('#missed'), alarms = $('#alarms')
+  function update() {
+    const { baseline, switched, difference } = forecastScore(missed.valueAsNumber, alarms.valueAsNumber)
+    $('#wetCount').textContent = missed.value
+    $('#dryCount').textContent = alarms.value
+    // Show enough precision to see the crossover between the two rules.
+    const digits = difference !== 0 && Math.abs(difference) < 0.84 ? 4 : 2
+    $('#baseline').textContent = baseline.toFixed(digits)
+    $('#switched').textContent = switched.toFixed(digits)
+    $('#decision').textContent = difference === 0 ? 'Both rules perform equally well.' :
+      (difference < 0 ? 'Switching' : 'Lasso') + ' cuts the week’s total absolute error by ' +
+      Number(Math.abs(difference).toFixed(2)) + ' bikes.'
+  }
+  missed.oninput = alarms.oninput = update
+  $('#retry').onclick = () => {
+    missed.value = missed.defaultValue
+    alarms.value = alarms.defaultValue
+    update()
+    missed.focus()
+  }
+  update()
+}
+function showNote(r) {
+  const t = tasks.find((t) => t.source === r.id)
+  dialog(
+    r.name,
+    `Synthetic ${r.kind} · ${projects[r.project].name}`,
+    `<p>${r.text}</p>${t ? task(t) : ''}<div class="sources"><h3>Linked notes</h3>${r.links.map((id) => noteLink(byId.get(id))).join('')}</div><button class="jump" data-project="${r.project}">Open project ${icon('arrow')}</button>`,
+  )
+}
+$('#about').onclick = () =>
+  dialog(
+    'About this demo',
+    'Atlas · Local session',
+    `<p>All notes, skills, tasks, commits and activity are synthetic. The two maps use the same sample records. Only the bright teal dots and violet diamonds open records.</p><p>Guided chat uses prewritten answers. No models, accounts or personal files are connected. Changes to priorities last in this tab until the demo restarts.</p><button class="jump" id="restart">Reset sample workspace ${icon('reset')}</button>`,
+  )
+// Start playback in the original click so browsers keep the user gesture.
+function openVoice(audio) {
+  stopTour()
+  history.pushState(null, '', '#voice')
+  render(audio || new Audio(audioSrc))
+  positionView()
+  $('.vPlay').focus({ preventScroll: true })
+}
+let stopTour = () => {}
+function playTour() {
+  const track = new Audio(audioSrc)
+  let frame
+  function stop() {
+    track.pause()
+    cancelAnimationFrame(frame)
+    window.removeEventListener('pagehide', stop)
+    stopTour = () => {}
+    if ($('#tour')) {
+      $('#tour').textContent = tourTitle
+      $('#tour').onclick = playTour
+    }
+  }
+  let shown
+  function show(mode) {
+    if (shown === mode) return
+    shown = mode
+    if (state.mode !== mode) {
+      state.mode = mode
+      map?.()
+      home()
+      document.body.dataset.mode = mode
+    }
+    $('#tour').textContent = '■ Stop walkthrough'
+    $('#tour').onclick = () => { stop(); render() }
+  }
+  function advance() {
+    if (modal.open || document.body.dataset.page !== 'home') return stop()
+    if (track.currentTime >= intro - .05) {
+      window.removeEventListener('pagehide', stop)
+      stopTour = () => {}
+      openVoice(track)
+      return
+    }
+    show(track.currentTime < intro / 2 ? 'codex' : 'claude')
+    frame = requestAnimationFrame(advance)
+  }
+  stopTour = stop
+  window.addEventListener('pagehide', stop)
+  track.play().catch(() => {
+    stop()
+    if ($('#tour')) $('#tour').textContent = 'Playback unavailable · Try again'
+  })
+  advance()
+}
+function render(audio) {
+  stopTour()
+  map?.()
+  map = null
+  const route = location.hash.slice(1)
+  const page = ['workspace', 'chat', 'voice'].includes(route) ? route : 'home'
+  document.body.dataset.page = page
+  document.body.dataset.mode = state.mode
+  for (const a of document.querySelectorAll('nav a'))
+    a.setAttribute('aria-current', a.hash === '#' + (page === 'voice' ? 'chat' : page) ? 'page' : 'false')
+  if (page === 'voice') map = voice(view, modes[state.mode], audio)
+  else ({ home, workspace, chat })[page]()
+  if (route === 'forecast') {
+    history.replaceState(null, '', '#home')
+    $('#forecast').focus({ preventScroll: true })
+    tryForecast()
+  }
+}
+document.addEventListener('click', (e) => {
+  const button = e.target.closest('button')
+  if (!button) return
+  const d = button.dataset
+  if (d.note) return showNote(byId.get(d.note))
+  if (d.task) {
+    const done = new Set(state.done)
+    if (done.has(d.task)) done.delete(d.task)
+    else done.add(d.task)
+    state.done = [...done]
+    save()
+    for (const row of view.querySelectorAll('.task'))
+      if (row.querySelector('[data-task]').dataset.task === d.task)
+        row.outerHTML = task(tasks.find((t) => t.source === d.task))
+    const count = $('.left .line small')
+    if (count) count.textContent = state.done.length + ' / ' + tasks.length + ' done'
+    if (modal.open) showNote(byId.get(d.task))
+    else view.querySelector(`[data-task="${d.task}"]`).focus({ preventScroll: true })
+    return
+  }
+  if (d.project || d.filter) {
+    state.project = d.project || d.filter
+    save()
+    modal.close()
+    revealLibrary = matchMedia('(max-width:720px)').matches
+    if (location.hash !== '#workspace') location.hash = 'workspace'
+    else {
+      render()
+      positionView()
+    }
+    return
+  }
+  if (button.id === 'restart') {
+    if (standalone) return location.replace(location.href.split('#')[0])
+    sessionStorage.removeItem(key)
+    sessionStorage.removeItem('skyMotion')
+    location.replace(location.pathname)
+    return
+  }
+  if (d.mode) {
+    stopTour()
+    state.mode = d.mode
+  } else if (d.question !== undefined) {
+    state.question = Number(d.question)
+    state.depth = 0
+  } else if (d.next !== undefined) state.depth = (state.depth || 0) + 1
+  else if (d.previous !== undefined) state.depth = Math.max(0, state.depth - 1)
+  else return
+  save()
+  render()
+  if (d.mode) view.querySelector('[data-mode][aria-pressed=true]').focus({ preventScroll: true })
+  if (d.question !== undefined)
+    view.querySelector('[data-question][aria-pressed=true]').focus({ preventScroll: true })
+  if (
+    d.next !== undefined ||
+    d.previous !== undefined ||
+    (d.question !== undefined && matchMedia('(max-width:720px)').matches)
+  )
+    $('.thread').scrollIntoView({ block: 'nearest' })
+})
+function positionView() {
+  if (revealLibrary && $('.library')) $('.library').scrollIntoView()
+  else window.scrollTo(0, 0)
+  revealLibrary = false
+}
+window.addEventListener('hashchange', () => {
+  modal.close()
+  render()
+  positionView()
+})
+render()
+
+return {}
+})()
+</script>
+</body>
+</html>
