@@ -6,7 +6,7 @@ Atlas is my **thinking partner and voice assistant**. It’s a personal AI opera
 
 I’m sharing a demo with synthetic notes and projects so you can explore how Atlas works. I run my own version of Atlas from a separate private repository because my Obsidian vault includes personal writing and notes on proprietary projects.
 
-**[Try Atlas in your browser](https://atlas-aios-demo.suyashpatidar19.chatgpt.site/)** · [Test the forecast](https://atlas-aios-demo.suyashpatidar19.chatgpt.site/#forecast) · [How it works](#how-atlas-works)
+**[Try Atlas in your browser](https://suyash019.github.io/atlas-aios/)** · [Test the forecast](https://suyash019.github.io/atlas-aios/#forecast) · [How it works](#how-atlas-works)
 
 https://github.com/user-attachments/assets/f0c9c636-d5d1-4f36-b34f-7867f8ddef25
 
@@ -32,9 +32,9 @@ I was already using Obsidian to give AI assistants context. The result of an exp
 
 ## Try it yourself
 
-1. **[Test the forecast](https://atlas-aios-demo.suyashpatidar19.chatgpt.site/#forecast).** Leave missed showers at six. Raise false alarms from 12 to 64 and see when Lasso takes the lead. Open the test note to check the proposed experiment.
-2. **[Talk through a decision](https://atlas-aios-demo.suyashpatidar19.chatgpt.site/).** Select **Talk with Astra** or **Talk with Opus** on Home. Open a source during the replay to pause and inspect the evidence.
-3. **[Follow the evidence](https://atlas-aios-demo.suyashpatidar19.chatgpt.site/#chat).** Choose the bike forecast in guided chat. Open **Test the weather rule** in the final reply, choose **Open project**, then check off **Validate the bike forecast** under Priorities.
+1. **[Test the forecast](https://suyash019.github.io/atlas-aios/#forecast).** Leave missed showers at six. Raise false alarms from 12 to 64 and see when Lasso takes the lead. Open the test note to check the proposed experiment.
+2. **[Talk through a decision](https://suyash019.github.io/atlas-aios/).** Select **Talk with Astra** or **Talk with Opus** on Home. Open a source during the replay to pause and inspect the evidence.
+3. **[Follow the evidence](https://suyash019.github.io/atlas-aios/#chat).** Choose the bike forecast in guided chat. Open **Test the weather rule** in the final reply, choose **Open project**, then check off **Validate the bike forecast** under Priorities.
 
 For offline use, [download the original walkthrough](https://github.com/suyash019/atlas-aios/releases/download/demo-v1/watch.html) or [run the latest version locally](#run-from-source).
 
