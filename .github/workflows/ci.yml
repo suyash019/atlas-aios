@@ -22,6 +22,43 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -B -m unittest discover -s tests
       - run: python -B -m evaluation.evaluate --check
+      - name: Verify frozen workspace rankings
+        run: |
+          python -B -m evaluation.workspace --split dev --check > /dev/null
+          python -B -m evaluation.workspace --split test --check > /dev/null
+      - name: Check both installed commands outside the checkout
+        if: matrix.python == '3.12'
+        run: |
+          python -m pip install --no-deps .
+          cd "$RUNNER_TEMP"
+          HOME="$(mktemp -d)"
+          export HOME
+          atlas-search --project "Bike demand" "rainy mornings" --json
+          atlas-workspace init "$HOME/sample"
+          atlas-workspace search "$HOME/sample" --project "Bike demand" "Lasso" --json
+
+  semantic:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - name: Prepare the optional local model
+        run: |
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install '.[semantic]'
+          atlas-workspace setup-model "$RUNNER_TEMP/minilm"
+      - name: Compare the three methods
+        env:
+          HF_HUB_OFFLINE: "1"
+        run: |
+          python -B -m evaluation.workspace --split dev --check --model "$RUNNER_TEMP/minilm"
+          python -B -m evaluation.workspace --split test --check --model "$RUNNER_TEMP/minilm"
 
   workspace:
     runs-on: ubuntu-24.04

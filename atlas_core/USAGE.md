@@ -14,6 +14,11 @@ The linked `switchtest` proposes an experiment. In the second search, look
 for `sample`. It says mornings have never been scored separately. The search
 preserves the whole passage so a reader can see that caveat.
 
+For the separate 300-note workspace, follow the [Python walkthrough](../docs/workspace.md).
+It covers conflict review, dependent tasks, multi-project evidence and optional
+local embeddings. See the [retrieval comparison](../evaluation/WORKSPACE_RESULTS.md)
+for measured results and failure cases.
+
 ## Inspect a selection
 
 ```sh

@@ -30,3 +30,10 @@ coverage/
 *.db
 *.sqlite*
 .DS_Store
+
+# Local workspaces, optional models and build metadata
+**/.atlas-synthetic
+**/.obsidian/
+*.safetensors
+*.egg-info/
+.atlas-workspace/

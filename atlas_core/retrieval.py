@@ -23,7 +23,7 @@ class Match:
 
 class Index:
     def __init__(self, notes: Iterable[Note], project: str, *, method: str = DEFAULT_METHOD,
-                 normalize: bool = True, title_boost: float = TITLE_BOOST):
+                 normalize: bool = True, title_boost: float = TITLE_BOOST, counts=None):
         if method not in {"weighted", "bm25", "keyword"}:
             raise ValueError(f"Unknown ranking method: {method}")
         self.method = method
@@ -32,19 +32,20 @@ class Index:
         self._notes = project_notes(notes, project)
         self.project = next(iter(self._notes.values())).project
         self.revision = revision(self._notes.values())
-        documents = {k: tokens(n.title + " " + n.text, normalize=normalize)
-                     for k, n in self._notes.items()}
+        documents = {k: counts[k] if counts is not None else
+                     Counter(tokens(n.title + " " + n.text, normalize=normalize))
+                     for k,n in self._notes.items()}
         vocabulary = {w for words in documents.values() for w in words}
         self._aliases = vocabulary_map(vocabulary) if normalize else {}
         self._vocabulary = vocabulary
         self._postings: dict[str, dict[str, int]] = defaultdict(dict)
         self._titles = {k: self.terms(n.title) for k, n in self._notes.items()}
-        self._lengths = {k: len(words) for k, words in documents.items()}
+        self._lengths = {k: sum(words.values()) for k, words in documents.items()}
         self._mean = sum(self._lengths.values()) / len(documents)
         for key, words in documents.items():
-            counts = Counter(self._aliases.get(w, w) for w in words)
-            for word, count in counts.items():
-                self._postings[word][key] = count
+            for word, count in words.items():
+                posting = self._postings[self._aliases.get(word, word)]
+                posting[key] = posting.get(key, 0) + count
 
     def terms(self, text: str) -> set[str]:
         words = tokens(text, normalize=self.normalize)

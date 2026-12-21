@@ -9,11 +9,15 @@ description = "Offline, project-scoped search over fictional Atlas notes"
 requires-python = ">=3.9"
 dependencies = []
 
+[project.optional-dependencies]
+semantic = ["sentence-transformers==5.7.0"]
+
 [project.scripts]
+atlas-workspace = "atlas_core.workspace:main"
 atlas-search = "atlas_core.__main__:main"
 
 [tool.setuptools]
 packages = ["atlas_core"]
 
 [tool.setuptools.package-data]
-atlas_core = ["data/notes.json"]
+atlas_core = ["data/notes.json", "data/model.json", "data/vault/*.md"]
