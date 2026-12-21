@@ -20,4 +20,4 @@ atlas-search = "atlas_core.__main__:main"
 packages = ["atlas_core"]
 
 [tool.setuptools.package-data]
-atlas_core = ["data/notes.json", "data/model.json", "data/vault/*.md"]
+atlas_core = ["data/notes.json", "data/model.json", "data/nli.json", "data/vault/*.md"]

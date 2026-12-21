@@ -14,13 +14,13 @@ MANIFEST = Path(__file__).parent / "data" / "model.json"
 FILES = {row["file"]: row["sha256"] for row in json.loads(MANIFEST.read_text(encoding="utf-8"))}
 
 
-def setup(folder):
+def setup(folder, model=MODEL, revision=REVISION, files=FILES):
     folder.mkdir(mode=0o700)
-    for name, expected in FILES.items():
+    for name, expected in files.items():
         path = folder / name
         path.parent.mkdir(exist_ok=True)
         with urlopen(
-            f"https://huggingface.co/{MODEL}/resolve/{REVISION}/{name}", timeout=120
+            f"https://huggingface.co/{model}/resolve/{revision}/{name}", timeout=120
         ) as response:
             body = response.read()
         if hashlib.sha256(body).hexdigest() != expected:
@@ -29,20 +29,24 @@ def setup(folder):
             fp.write(body)
 
 
+def verify(folder, files):
+    if folder is None or folder.is_symlink() or not folder.is_dir():
+        raise ValueError("Supply a prepared local model directory")
+    actual = {
+        p.relative_to(folder).as_posix()
+        for p in folder.rglob("*")
+        if not p.is_dir() or p.is_symlink()
+    }
+    if actual != set(files):
+        raise ValueError("Expected only the pinned model files")
+    for name, expected in files.items():
+        if hashlib.sha256(regular(folder / name).read_bytes()).hexdigest() != expected:
+            raise ValueError("Model revision mismatch")
+
+
 class Encoder:
     def __init__(self, folder):
-        if folder is None or folder.is_symlink() or not folder.is_dir():
-            raise ValueError("Supply --model with a prepared local MiniLM directory")
-        actual = {
-            p.relative_to(folder).as_posix()
-            for p in folder.rglob("*")
-            if not p.is_dir() or p.is_symlink()
-        }
-        if actual != set(FILES):
-            raise ValueError("Expected only the pinned MiniLM files")
-        for name, expected in FILES.items():
-            if hashlib.sha256(regular(folder / name).read_bytes()).hexdigest() != expected:
-                raise ValueError("Model revision mismatch")
+        verify(folder, FILES)
         try:
             import torch
             from sentence_transformers import SentenceTransformer

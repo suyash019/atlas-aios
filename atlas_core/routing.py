@@ -1,6 +1,9 @@
 """Local routing with an inspectable simulation boundary. No network calls."""
 
 from .decisions import PILOT, STEPS, TOPIC, history, topics
+from .grounding import supports_request
+from .memory import approved_passages
+from .normalization import tokens
 from .store import require_fresh, snapshot
 from .tasks import schedule
 
@@ -17,8 +20,48 @@ class Recorder:
         return {"received": payload}
 
 
+def review_boundary(states, notes, result, question):
+    """Filter disputed evidence even when a different topic leads the ranking."""
+    blocked = set()
+    relevant = []
+    words = set(tokens(question))
+    hits = [item["id"] for item in result["sources"]]
+    for state in states:
+        if state["status"] not in ("conflict", "needs_review", "missing_source"):
+            continue
+        direct = set(state["choices"])
+        direct.update(e["source"] for e in state["events"] if "source" in e)
+        related = {
+            n.id for n in notes if n.project == state["project"] and direct.intersection(n.links)
+        }
+        blocked.update(direct | related)
+        topic = set(tokens(state["topic"]))
+        choices = {word for e in state["events"] if "choice" in e for word in tokens(e["choice"])}
+        # A low-ranked disputed hit is removed without suppressing a
+        # supported primary result on a different subject.
+        if (
+            (hits and hits[0] in direct | related)
+            or words.intersection(topic | choices)
+            or (not question and direct.intersection(hits))
+        ):
+            relevant.append(
+                dict(project=state["project"], topic=state["topic"], status=state["status"])
+            )
+    return blocked, relevant
+
+
 def route(
-    db, root, scope, operation, *, result=None, provider=None, mode="auto", cancel=False, topic=None
+    db,
+    root,
+    scope,
+    operation,
+    *,
+    result=None,
+    provider=None,
+    mode="auto",
+    cancel=False,
+    topic=None,
+    question="",
 ):
     if cancel:
         return {"status": "canceled"}
@@ -42,8 +85,9 @@ def route(
         raise ValueError("Stale or out-of-scope evidence")
     if operation == "search":
         return result
-    if any(s["status"] in ("conflict", "needs_review", "missing_source") for s in states):
-        return {"status": "review_required"}
+    blocked, relevant = review_boundary(states, notes, result, question)
+    if relevant:
+        return {"status": "review_required", "reviews": relevant}
     if result["status"] != "ok":
         reply = {"status": result["status"]}
         if result.get("missing_field"):
@@ -51,7 +95,7 @@ def route(
         return reply
     # Search may surface historical material. A briefing may not present
     # a competing or not-yet-approved sign-off as the active decision.
-    excluded = set()
+    excluded = blocked.copy()
     for state in states:
         excluded.update(k for k in state["choices"] if k != state["source"])
         excluded.update(
@@ -63,7 +107,9 @@ def route(
             excluded.update(
                 k for action, k, _ in STEPS if action == "approve" and k != state["source"]
             )
+    meeting = {k: ranges for p in scope.projects for k, ranges in approved_passages(db, p).items()}
     permitted = []
+    rejected = False
     for item in result["sources"]:
         n = by_id.get(item["id"])
         if (
@@ -75,9 +121,33 @@ def route(
             raise ValueError("Invalid citation")
         if n.id in excluded:
             continue
+        if n.id in meeting:
+            # Never include adjacent unreviewed lines from the same retrieved chunk.
+            ranges = sorted(
+                meeting[n.id],
+                key=lambda pair: (
+                    -len(set(tokens(question)) & set(tokens(n.text[pair[0] : pair[1]])))
+                ),
+            )
+            for start, end in ranges:
+                if (
+                    item["start"] <= start < end <= item["end"]
+                    and (not question or set(tokens(question)) & set(tokens(n.text[start:end])))
+                    and supports_request(question, n.text[start:end])
+                ):
+                    permitted.append(
+                        dict(project=n.project, id=n.id, title=n.title, text=n.text[start:end])
+                    )
+                    break
+            else:
+                rejected = True
+            continue
+        if not supports_request(question, item["text"]):
+            rejected = True
+            continue
         permitted.append(dict(project=n.project, id=n.id, title=n.title, text=item["text"]))
     if not permitted:
-        return {"status": "no_match"}
+        return {"status": "insufficient_evidence" if rejected else "no_match"}
     payload = {
         "sources": permitted,
         "decisions": [

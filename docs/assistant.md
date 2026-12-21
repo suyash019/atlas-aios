@@ -38,7 +38,7 @@ excerpts and matching reviewed decisions. Only use fictional inputs. The
 server controls its own logs and configuration.
 
 Each complete claim must cite a selected source, quote its text verbatim
-and pass a basic numeric cross-check. The CLI rechecks the workspace
+and pass [checks on quantities, units and negation](../atlas_core/grounding.py). The CLI rechecks the workspace
 revision before streaming each claim on stderr and before delivering the
 final JSON on stdout. Treat streamed claims as provisional until the final
 status is `generated`. These checks cannot prove that a paraphrase follows
@@ -52,6 +52,11 @@ from the quote. Inspect the citation before relying on an answer.
 - Add `--method hybrid --model "$lab/minilm"` after preparing the
   [optional encoder](workspace.md#try-real-local-embeddings) at that path.
   Retrieval and generation are independent choices.
+
+For a second, local check, add `--nli` with a [prepared verifier directory](../evaluation/ANSWERS.md#reproduce-the-current-runs).
+The model checks whether the quoted passage supports each answer before it
+can be streamed. Low support returns `insufficient_evidence`. See the
+[answer benchmark](../evaluation/ANSWERS.md) for misses and false claims.
 
 ## Review a new topic
 
@@ -76,13 +81,22 @@ vision_history
 To correct an earlier record, use `--action correct --replaces N` with its
 event sequence, a source and the revised choice. A correction awaits explicit
 approval. It leaves the original record in history. Different approved choices
-from distinct sources block briefings in the affected project until review.
+from distinct sources block answers about that topic until review.
+Atlas withholds the disputed records and directly linked evidence. It
+requests review when the leading result depends on them or the question
+mentions the topic or a competing choice. During the forecast dispute,
+try asking how many bikes the west rack reported. The count remains available.
+Topic words and one-hop links are conservative heuristics and can miss
+indirect dependencies or block unrelated uses of the same words.
 Use [the resolution example](workspace.md#follow-one-decision-from-evidence-to-action)
 with the relevant project, `--topic exposure`, conflict ID, review `revision`,
 winning source and a reason. Review and submission revisions serve different
 purposes. A changed approved source requires review even after a restart.
 
 ## Watch a disposable workspace
+
+[Review a set of fictional meetings](memory-review.md) to see how duplicates,
+explicit corrections and conflicting observations affect the review queue.
 
 ```sh
 atlas_cli worker "$sample"

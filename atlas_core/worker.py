@@ -4,7 +4,7 @@ import json
 import sqlite3
 import time
 
-from . import decisions
+from . import decisions, memory
 from .scope import Scope
 from .search import Search
 from .store import opened, require_fresh, transaction, update_index
@@ -34,6 +34,19 @@ def suggestions(db):
     items = []
     reviewed = set()
     for project in PROJECTS.values():
+        for group in memory.candidates(db, project):
+            if group["status"] in ("pending", "conflict"):
+                items.append(
+                    dict(
+                        action="review_memory",
+                        project=project,
+                        topic=group["topic"],
+                        revision=group["revision"],
+                        status=group["status"],
+                        conflicts=group["conflicts"],
+                        items=len(group["items"]),
+                    )
+                )
         for topic in decisions.topics(db, project):
             state = decisions.history(db, project, topic)
             reviewed.update(state["choices"])

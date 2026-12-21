@@ -1,0 +1,18 @@
+[
+  {"project":"Bike demand","query":"How many riders circled to the library at the theater exit?","source":"b02-daily","value":3,"unit":"rider"},
+  {"project":"Bike demand","query":"How many seats were empty inside the theater when riders circled to the library?"},
+  {"project":"Bike demand","query":"How many departures did the library have while the park had no traffic?","source":"b10-daily","value":6,"unit":"departure"},
+  {"project":"Bike demand","query":"When was the library last inspected for traffic safety?"},
+  {"project":"Vision lab","query":"How many flagged parts were waiting on the belt at shift change?","source":"v05-daily","value":7,"unit":"part"},
+  {"project":"Vision lab","query":"How many reviewers were on duty at shift change by the belt?"},
+  {"project":"Vision lab","query":"How many damaged housings were in the last inspection batch?","source":"v04-daily","value":2,"unit":"housing"},
+  {"project":"Vision lab","query":"How many hours did the last inspection batch take?"},
+  {"project":"Queue pilot","query":"How many repeat visitors arrived before the first Saturday walk-in?","source":"q04-daily","value":4,"unit":"visitor"},
+  {"project":"Queue pilot","query":"Who greeted the repeat visitors on Saturday?"},
+  {"project":"Queue pilot","query":"How many entries did the trial save?","source":"q09-daily","value":4,"unit":"entry"},
+  {"project":"Queue pilot","query":"How many refunds were issued during the trial for a wrong size?"},
+  {"project":"Signal desk","query":"How many alerts did the dashboard send as the probe oscillated?","source":"s04-daily","value":4,"unit":"alert"},
+  {"project":"Signal desk","query":"How many probes oscillated when the dashboard sent alerts?"},
+  {"project":"Signal desk","query":"How many legitimate readings did the collector merge with identical local clock times?","source":"s03-daily","value":2,"unit":"reading"},
+  {"project":"Signal desk","query":"What temperature was recorded when the collector merged the readings?"}
+]

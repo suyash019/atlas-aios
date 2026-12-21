@@ -27,7 +27,7 @@ def topics(db, project):
     return [
         r[0]
         for r in db.execute(
-            "SELECT DISTINCT topic FROM events WHERE project=? AND action!='complete' ORDER BY topic",
+            "SELECT DISTINCT topic FROM events WHERE project=? AND action IN ('propose','correct','approve','resolve') ORDER BY topic",
             (project,),
         )
     ]
@@ -38,7 +38,7 @@ def history(db, project, topic=TOPIC):
         raise ValueError("Use a lowercase topic slug")
 
     rows = db.execute(
-        "SELECT seq,action,payload FROM events WHERE project=? AND topic=? AND action!='complete' ORDER BY seq",
+        "SELECT seq,action,payload FROM events WHERE project=? AND topic=? AND action IN ('propose','correct','approve','resolve') ORDER BY seq",
         (project, topic),
     )
     events = [dict(seq=r[0], action=r[1], **json.loads(r[2])) for r in rows]

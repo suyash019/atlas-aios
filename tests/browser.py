@@ -61,7 +61,7 @@ def exercise(page, url):
         page.keyboard.press("Escape")
         page.click('nav a[href="#chat"]')
         buttons = page.locator("[data-question]")
-        assert buttons.count() == 6
+        expect(buttons).to_have_count(6)
         for button in buttons.all():
             question = button.inner_text()
             button.click()

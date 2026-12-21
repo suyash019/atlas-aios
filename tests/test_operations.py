@@ -16,7 +16,7 @@ from evaluation.workspace import run
 BIKE = "Bike demand"
 VISION = "Vision lab"
 QUERY = "How many bikes did the west rack report?"
-SOURCE = dict(project=BIKE, id="b09-daily", text="The rack reported nine bikes.")
+SOURCE = dict(project=BIKE, id="b09-daily", text="The west rack reported nine bikes.")
 CLAIM = dict(source=SOURCE["id"], quote=SOURCE["text"], answer="9 bikes")
 
 

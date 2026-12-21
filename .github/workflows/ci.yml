@@ -37,6 +37,7 @@ jobs:
           atlas-search --project "Bike demand" "rainy mornings" --json
           atlas-workspace init "$HOME/sample"
           atlas-workspace worker "$HOME/sample" --json
+          atlas-workspace memory "$HOME/sample" --project "Bike demand" --json
           atlas-workspace brief "$HOME/sample" --project "Bike demand" "How many bikes did the west rack report?" --json
           atlas-workspace search "$HOME/sample" --project "Bike demand" "Lasso" --json
 
@@ -56,6 +57,20 @@ jobs:
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
           python -m pip install '.[semantic]'
           atlas-workspace setup-model "$RUNNER_TEMP/minilm"
+          atlas-workspace setup-nli "$RUNNER_TEMP/verifier"
+      - name: Check entailment and contradiction locally
+        env:
+          HF_HUB_OFFLINE: "1"
+        run: |
+          python -B - "$RUNNER_TEMP/verifier" <<'PY'
+          from atlas_core.nli import Verifier
+          from pathlib import Path
+          import sys
+          verifier = Verifier(Path(sys.argv[1]))
+          premise = "The west rack reported nine bikes and no rentals until the lock controller restarted."
+          assert verifier.score(premise, "The rack reported nine bikes.") >= 0.80
+          assert verifier.score(premise, "The rack reported no bikes.") < 0.80
+          PY
       - name: Compare the three methods
         env:
           HF_HUB_OFFLINE: "1"

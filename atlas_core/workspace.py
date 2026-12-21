@@ -6,7 +6,7 @@ import sqlite3
 import sys
 from pathlib import Path
 
-from . import decisions, ollama, tasks, vault, worker
+from . import decisions, memory, nli, ollama, tasks, vault, worker
 from .embeddings import Encoder, setup
 from .routing import Recorder, route
 from .scope import Scope
@@ -23,6 +23,7 @@ def parser():
         "export",
         "sync",
         "setup-model",
+        "setup-nli",
         "search",
         "compare",
         "history",
@@ -32,6 +33,8 @@ def parser():
         "complete",
         "brief",
         "replay",
+        "memory",
+        "review-memory",
         "decide",
         "worker",
         "runs",
@@ -44,15 +47,18 @@ def parser():
             sub.add_argument("--watch", type=int, metavar="SECONDS")
         if name == "sync":
             sub.add_argument("--rebuild", action="store_true")
-        if name in ("init", "export", "sync", "setup-model", "worker", "runs"):
+        if name in ("init", "export", "sync", "setup-model", "setup-nli", "worker", "runs"):
             continue
         sub.add_argument("--project", action="append", required=True)
-        if name in ("advance", "resolve", "complete", "decide"):
+        if name in ("advance", "resolve", "complete", "decide", "review-memory"):
             sub.add_argument("--write-project", required=True)
-        if name in ("resolve", "complete", "replay", "decide"):
+        if name in ("resolve", "complete", "replay", "decide", "review-memory"):
             sub.add_argument("--expect-revision", required=True)
         if name in ("decide", "resolve", "history"):
             sub.add_argument("--topic", required=name == "decide")
+        if name == "review-memory":
+            sub.add_argument("--outcome", choices=("accepted", "dismissed"), required=True)
+            sub.add_argument("--reason", required=True)
         if name == "decide":
             sub.add_argument("--action", choices=("propose", "correct", "approve"), required=True)
             sub.add_argument("--source", required=True)
@@ -73,6 +79,7 @@ def parser():
             sub.add_argument(
                 "--provider", choices=("local", "auto", "simulated", "ollama"), default="local"
             )
+            sub.add_argument("--nli", type=Path, help="require a local entailment check")
             sub.add_argument("--llm", metavar="NAME:TAG")
             sub.add_argument("--stream", action="store_true", help="emit verified claims on stderr")
             sub.add_argument("--simulate-failure", action="store_true")
@@ -82,6 +89,9 @@ def parser():
 
 def execute(args):
     cmd, root = args.command, args.root
+    if cmd == "setup-nli":
+        nli.prepare(root)
+        return {"status": "nli_ready"}
     if cmd == "setup-model":
         setup(root)
         return {"status": "model_ready"}
@@ -121,7 +131,9 @@ def execute(args):
             args.provider == "ollama" or (args.provider == "auto" and args.llm)
         )
         if cmd in ("brief", "replay") and (
-            (args.stream or args.llm) and not generate or (generate and args.simulate_failure)
+            (args.stream or args.llm or args.nli)
+            and not generate
+            or (generate and args.simulate_failure)
         ):
             raise ValueError(
                 "Use --provider ollama or --provider auto --llm NAME:TAG for live generation"
@@ -132,8 +144,17 @@ def execute(args):
             if cmd == "tasks":
                 return route(db, root, scope, "tasks")
             require_fresh(db, root, scope)
-            if cmd in ("advance", "resolve", "complete", "decide"):
+            if cmd == "memory":
+                return dict(
+                    candidates=[c for p in scope.projects for c in memory.candidates(db, p)],
+                    reviews=[r for p in scope.projects for r in memory.history(db, p)],
+                )
+            if cmd in ("advance", "resolve", "complete", "decide", "review-memory"):
                 project = scope.writer(args.write_project)
+                if cmd == "review-memory":
+                    return memory.review(
+                        db, project, args.expect_revision, args.outcome, args.reason
+                    )
                 if cmd == "decide":
                     return decisions.submit(
                         db,
@@ -171,6 +192,7 @@ def execute(args):
                     scope,
                     cmd,
                     result=result,
+                    question=args.query,
                     mode="local" if generate else args.provider,
                     provider=Recorder(args.simulate_failure),
                 )
@@ -194,6 +216,7 @@ def answer(db, root, scope, args, payload, revision):
         validate()
         print(json.dumps({"claim": claim}), file=sys.stderr, flush=True)
 
+    verifier = nli.Verifier(args.nli) if args.nli else None
     validate()
     try:
         response = ollama.generate(
@@ -201,7 +224,10 @@ def answer(db, root, scope, args, payload, revision):
             payload,
             args.llm or ollama.DEFAULT_MODEL,
             emit=emit if args.stream else None,
+            verifier=verifier,
         )
+    except ollama.UnsupportedClaim:
+        response = dict(status="insufficient_evidence", claims=[], reason="unsupported_claim")
     except ollama.ProviderError:
         if args.provider != "auto":
             raise

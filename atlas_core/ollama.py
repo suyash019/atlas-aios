@@ -5,13 +5,17 @@ import json
 import re
 from contextlib import closing
 
-from .evidence import NUMBER
+from .grounding import supported
 
 DEFAULT_MODEL = "qwen2.5:1.5b"
 
 
 class ProviderError(ConnectionError):
     """Report a safe error without leaking raw provider responses or prompts."""
+
+
+class UnsupportedClaim(ProviderError):
+    """The model completed, but its evidence did not support its answer."""
 
 
 class Canceled(Exception):
@@ -33,7 +37,7 @@ def schema(ids):
     }
 
 
-def check_claim(claim, sources):
+def check_claim(claim, sources, question="", verifier=None):
     if (
         not isinstance(claim, dict)
         or set(claim) != {"source", "quote", "answer"}
@@ -45,14 +49,13 @@ def check_claim(claim, sources):
     if not source or len(quote.strip()) < 8 or quote not in source["text"]:
         raise ProviderError("Unverified citation")
 
-    def numbers(text):
-        words = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split()
-        return {
-            str(words.index(n)) if n in words else n for n in re.findall(NUMBER, text.casefold())
-        }
-
-    if numbers(claim["answer"]) - numbers(quote):
-        raise ProviderError("Unsupported numeric claim")
+    if not supported(question, claim["answer"], quote, source["text"]):
+        raise UnsupportedClaim("Insufficient support for the claim")
+    if verifier is not None:
+        score = verifier.score(quote, claim["answer"])
+        if not 0.80 <= score <= 1:
+            raise UnsupportedClaim("Uncertain or contradictory claim")
+        return dict(claim, project=source["project"], entailment=round(score, 4))
     return dict(claim, project=source["project"])
 
 
@@ -114,12 +117,13 @@ def stream(model, question, sources, decisions):
             raise ProviderError("Incomplete local response")
 
 
-def generate(question, payload, model=DEFAULT_MODEL, *, emit=None, canceled=None):
+def generate(question, payload, model=DEFAULT_MODEL, *, emit=None, canceled=None, verifier=None):
     """Stream complete claims only. A consumer must check the final success status."""
     sources = {s["id"]: s for s in payload["sources"]}
     decoder = json.JSONDecoder()
     raw = ""
     claims = []
+    parsed = []
     pos = 0
 
     def check_cancel():
@@ -149,14 +153,15 @@ def generate(question, payload, model=DEFAULT_MODEL, *, emit=None, canceled=None
                         break
                     if len(claims) >= 3:
                         raise ProviderError("Too many generated claims")
-                    checked = check_claim(claim, sources)
+                    checked = check_claim(claim, sources, question, verifier)
+                    parsed.append(claim)
                     claims.append(checked)
                     if emit:
                         emit(checked.copy())
                     check_cancel()
                     pos = end
         decoded = json.loads(raw)
-        if not isinstance(decoded, list) or [check_claim(c, sources) for c in decoded] != claims:
+        if not isinstance(decoded, list) or decoded != parsed:
             raise ProviderError("Inconsistent local response")
     except ProviderError:
         raise

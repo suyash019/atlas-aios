@@ -22,6 +22,9 @@ for measured results and failure cases.
 [Run the assistant](../docs/assistant.md) to stream cited answers from a local
 model, review decisions in any fictional project and watch for changed evidence.
 
+Follow the [meeting review](../docs/memory-review.md) or inspect the
+[generated-answer evaluation](../evaluation/ANSWERS.md).
+
 ## Inspect a selection
 
 ```sh
