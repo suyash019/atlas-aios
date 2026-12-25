@@ -2,6 +2,7 @@
 
 import io
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -17,6 +18,15 @@ BIKE = "Bike demand"
 VISION = "Vision lab"
 QUERY = "How many bikes did the west rack report?"
 SOURCE = dict(project=BIKE, id="b09-daily", text="The west rack reported nine bikes.")
+TERMS = (
+    "--reason",
+    "Reviewers cannot absorb more checks.",
+    "--would-change",
+    "Review capacity has been measured.",
+    "--on",
+    "2025-04-21",
+    "--look-again",
+)
 CLAIM = dict(source=SOURCE["id"], quote=SOURCE["text"], answer="9 bikes")
 
 
@@ -128,6 +138,249 @@ class Operations(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Stale"):
             self.submit(VISION, "exposure", "approve", "v02-decision", "Adaptive", revision=version)
         self.assertEqual(self.state(VISION, "exposure")["events"], [])
+
+    def due(self, day, *projects):
+        scope = [arg for p in projects or (VISION,) for arg in ("--project", p)]
+        return self.call("due", "--on", day, *scope)["due"]
+
+    def keep(self, project, topic, day, later, revision=None):
+        return self.call(
+            "keep",
+            "--project",
+            project,
+            "--write-project",
+            project,
+            "--topic",
+            topic,
+            "--on",
+            day,
+            "--look-again",
+            later,
+            "--expect-revision",
+            revision or self.state(project, topic)["write_revision"],
+        )
+
+    def resolve(self, project, topic, winner):
+        state = self.state(project, topic)
+        return self.call(
+            "resolve",
+            "--project",
+            project,
+            "--write-project",
+            project,
+            "--topic",
+            topic,
+            "--winner",
+            winner,
+            "--reason",
+            "Checked both notes",
+            "--expect-revision",
+            state["revision"],
+            "--conflict",
+            state["conflict"],
+        )
+
+    def test_due_on_its_date_and_inside_the_selected_scope(self):
+        state = self.submit(
+            VISION, "threshold", "approve", "v05-decision", "Hold", *TERMS, "2025-06-02"
+        )
+        self.assertEqual(self.due("2025-06-01"), [])
+        expected = dict(
+            project=VISION,
+            topic="threshold",
+            because="date_arrived",
+            current="Hold",
+            sources=["v05-decision"],
+            reason="Reviewers cannot absorb more checks.",
+            would_change="Review capacity has been measured.",
+            day="2025-04-21",
+            look_again="2025-06-02",
+            write_revision=state["write_revision"],
+        )
+        for day in ("2025-06-02", "2026-01-01"):
+            self.assertEqual(self.due(day), [expected])
+            self.assertEqual(self.due(day, BIKE, VISION), [expected])
+            self.assertEqual(self.due(day, BIKE, "Queue pilot", "Signal desk"), [])
+        # Listing a decision leaves it exactly as it was.
+        self.assertEqual(self.state(VISION, "threshold"), state)
+
+    def test_due_names_each_cause_and_puts_withheld_decisions_first(self):
+        for topic, key, later in (
+            ("a-recent", "v01-decision", "2025-06-02"),
+            ("b-overdue", "v02-decision", "2025-05-01"),
+            ("c-edited", "v03-decision", "2026-01-01"),
+            ("d-disputed", "v04-decision", "2026-01-01"),
+            ("e-removed", "v05-decision", "2026-01-01"),
+        ):
+            self.submit(VISION, topic, "approve", key, "Hold", *TERMS, later)
+        self.submit(VISION, "d-disputed", "approve", "v04-daily", "Release")
+        self.edit("v03-decision")
+        (self.root / "vault" / "v05-decision.md").unlink()
+        with self.assertRaisesRegex(ValueError, "Run sync"):
+            self.due("2025-06-02")
+        self.call("sync")
+        found = self.due("2025-06-02", BIKE, VISION)
+        self.assertEqual(
+            [(d["topic"], d["because"]) for d in found],
+            [
+                ("e-removed", "missing_source"),
+                ("d-disputed", "conflict"),
+                ("c-edited", "evidence_changed"),
+                ("b-overdue", "date_arrived"),
+                ("a-recent", "date_arrived"),
+            ],
+        )
+        self.assertEqual([d["current"] for d in found], [None] * 3 + ["Hold"] * 2)
+        # "Still true" cannot stand in for a review.
+        for topic in ("c-edited", "d-disputed", "e-removed"):
+            before = self.state(VISION, topic)
+            with self.assertRaisesRegex(ValueError, "Only a confirmed"):
+                self.keep(VISION, topic, "2025-06-02", "2025-09-01")
+            self.assertEqual(self.state(VISION, topic), before)
+
+    def test_new_rival_after_a_review_is_a_conflict_not_an_edit(self):
+        self.submit(VISION, "exposure", "approve", "v02-decision", "Fixed")
+        self.submit(VISION, "exposure", "approve", "v02-daily", "Adaptive", *TERMS, "2025-05-01")
+        self.resolve(VISION, "exposure", "v02-decision")
+        # The losing choice had a date. It no longer applies.
+        self.assertEqual(self.due("2026-01-01"), [])
+        state = self.submit(VISION, "exposure", "approve", "v02-experiment", "Manual")
+        self.assertEqual(state["status"], "needs_review")
+        self.assertEqual(self.due("2025-04-21")[0]["because"], "conflict")
+        self.resolve(VISION, "exposure", "v02-decision")
+        self.edit("v02-decision")
+        self.call("sync")
+        self.assertEqual(self.due("2025-04-21")[0]["because"], "evidence_changed")
+
+    def test_keep_moves_the_date_without_rewriting_history(self):
+        first = self.submit(
+            VISION, "threshold", "approve", "v05-decision", "Hold", *TERMS, "2025-06-02"
+        )
+        seen = first["write_revision"]
+        kept = self.keep(VISION, "threshold", "2025-06-02", "2025-09-01", seen)
+        for key in ("events", "status", "current", "source", "revision"):
+            self.assertEqual(kept[key], first[key])
+        self.assertEqual(kept["kept"][0]["look_again"], "2025-09-01")
+        self.assertEqual(self.due("2025-08-31"), [])
+        self.assertEqual(self.due("2025-09-01")[0]["would_change"], TERMS[3])
+        # Neither a second answer nor an approval may use the earlier revision.
+        with self.assertRaisesRegex(ValueError, "Stale"):
+            self.keep(VISION, "threshold", "2025-06-02", "2025-12-01", seen)
+        with self.assertRaisesRegex(ValueError, "Stale"):
+            self.submit(VISION, "threshold", "approve", "v05-daily", "Release", revision=seen)
+        with self.assertRaisesRegex(ValueError, "last confirmed"):
+            self.keep(VISION, "threshold", "2025-06-01", "2025-12-01")
+        # Bring the date forward, then return to one used before.
+        self.keep(VISION, "threshold", "2025-06-02", "2025-07-01")
+        self.assertEqual(self.due("2025-07-01")[0]["look_again"], "2025-07-01")
+        self.keep(VISION, "threshold", "2025-06-02", "2025-09-01")
+        self.assertEqual(self.due("2025-08-31"), [])
+        self.assertEqual(len(self.state(VISION, "threshold")["kept"]), 3)
+
+    def test_keep_leaves_finished_tasks_and_the_scripted_timeline_alone(self):
+        def task(key):
+            return next(t for t in self.call("tasks", "--project", BIKE)["tasks"] if t["id"] == key)
+
+        scope = ("--project", BIKE, "--write-project", BIKE)
+        for key in ("b01-task", "deploy"):
+            self.call(
+                "complete", *scope, "--task", key, "--expect-revision", task(key)["revision"]
+            )
+        # This approval was recorded without any of the optional fields.
+        state = self.state(BIKE, "pilot-model")
+        self.assertEqual(
+            set(state["events"][0]),
+            {"seq", "action", "source", "source_revision", "generation", "choice"},
+        )
+        self.assertEqual(self.due("2099-01-01", BIKE), [])
+        self.keep(BIKE, "pilot-model", "2025-04-21", "2025-06-02")
+        self.assertEqual(self.due("2025-06-02", BIKE)[0]["current"], "Lasso")
+        self.assertEqual(task("deploy")["status"], "complete")
+        self.call("advance", *scope)
+        self.assertEqual(self.call("advance", *scope)["status"], "conflict")
+
+    def test_a_proposal_date_never_counts_as_approval(self):
+        state = self.submit(
+            VISION, "threshold", "propose", "v05-decision", "Hold", *TERMS, "2025-05-01"
+        )
+        self.assertEqual(state["events"][0]["look_again"], "2025-05-01")
+        self.assertEqual(self.due("2025-06-02"), [])
+        with self.assertRaisesRegex(ValueError, "Only a confirmed"):
+            self.keep(VISION, "threshold", "2025-05-01", "2025-06-02")
+        self.submit(VISION, "threshold", "approve", "v05-decision", "Hold", *TERMS, "2025-06-02")
+        self.submit(VISION, "threshold", "propose", "v05-daily", "Hold", *TERMS, "2099-01-01")
+        self.assertEqual(self.due("2025-06-02")[0]["look_again"], "2025-06-02")
+
+    def test_a_later_approval_moves_the_date_forward_or_clears_it(self):
+        def approve(key, *options):
+            return self.submit(VISION, "threshold", "approve", key, "Hold", *options)
+
+        approve("v05-decision", *TERMS, "2025-06-02")
+        self.keep(VISION, "threshold", "2025-06-02", "2025-09-01")
+        # Approved again before the date: the date still stands.
+        approve("v05-daily", "--on", "2025-08-01")
+        self.assertEqual(self.due("2025-09-01")[0]["look_again"], "2025-09-01")
+        self.assertEqual(self.due("2025-09-01")[0]["day"], "2025-08-01")
+        # Approved again after it: the old date has been answered.
+        approve("v05-experiment", "--on", "2025-10-01")
+        self.assertEqual(self.due("2026-01-01"), [])
+        before = self.state(VISION, "threshold")
+        with self.assertRaisesRegex(ValueError, "last confirmed"):
+            approve("v05-research", "--on", "2025-07-01", "--look-again", "2025-07-02")
+        self.assertEqual(self.state(VISION, "threshold"), before)
+
+    def test_an_earlier_day_recorded_during_a_conflict_does_not_undo_a_later_one(self):
+        self.submit(VISION, "exposure", "approve", "v02-decision", "Fixed", *TERMS, "2025-06-02")
+        self.keep(VISION, "exposure", "2025-06-02", "2025-09-01")
+        self.submit(VISION, "exposure", "approve", "v02-daily", "Adaptive")
+        self.submit(
+            VISION,
+            "exposure",
+            "approve",
+            "v02-experiment",
+            "Fixed",
+            "--on",
+            "2025-05-01",
+            "--look-again",
+            "2025-05-02",
+        )
+        self.resolve(VISION, "exposure", "v02-decision")
+        self.assertEqual(self.due("2025-08-31"), [])
+        self.assertEqual(self.due("2025-09-01")[0]["day"], "2025-06-02")
+
+    def test_an_error_in_another_project_does_not_quote_its_note(self):
+        paths = [self.root / "vault" / f"b0{n}-daily.md" for n in (1, 2)]
+        originals = [p.read_text("utf-8") for p in paths]
+        for field, message in (("alias", "Ambiguous alias"), ("date", "Invalid date")):
+            for path, text in zip(paths, originals):
+                path.write_text(re.sub(rf"(?m)^{field}: .*$", f"{field}: SECRET", text))
+            with self.subTest(field), self.assertRaisesRegex(ValueError, message) as caught:
+                self.due("2025-06-02")
+            self.assertNotIn("SECRET", str(caught.exception))
+
+    def test_bad_dates_and_text_are_refused_before_anything_is_recorded(self):
+        def approve(*options):
+            return self.submit(VISION, "threshold", "approve", "v05-decision", "Hold", *options)
+
+        for bad in ("2025-02-30", "20250602", "2025-6-2", "soon", "", "2025-04-21", "2025-04-20"):
+            with self.subTest(date=bad), self.assertRaisesRegex(ValueError, "YYYY-MM-DD|later day"):
+                approve(*TERMS, bad)
+        for options in (
+            ("--look-again", "2025-06-02"),
+            ("--on", "2025-04-31"),
+            ("--reason", " "),
+            ("--would-change", "x" * 301),
+        ):
+            with self.subTest(options=options), self.assertRaises(ValueError):
+                approve(*options)
+        self.assertEqual(self.state(VISION, "threshold")["events"], [])
+        approve(*TERMS, "2025-06-02")
+        for later in ("2025-06-02", "2025-06-31"):
+            with self.assertRaises(ValueError):
+                self.keep(VISION, "threshold", "2025-06-02", later)
+        self.assertEqual(self.state(VISION, "threshold")["kept"], [])
+        with self.assertRaisesRegex(ValueError, "YYYY-MM-DD"):
+            self.due("today")
 
     def edit(self, key):
         path = self.root / "vault" / (key + ".md")
