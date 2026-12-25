@@ -36,6 +36,8 @@ def parser():
         "memory",
         "review-memory",
         "decide",
+        "due",
+        "keep",
         "worker",
         "runs",
     ):
@@ -50,12 +52,17 @@ def parser():
         if name in ("init", "export", "sync", "setup-model", "setup-nli", "worker", "runs"):
             continue
         sub.add_argument("--project", action="append", required=True)
-        if name in ("advance", "resolve", "complete", "decide", "review-memory"):
+        if name in ("advance", "resolve", "complete", "decide", "keep", "review-memory"):
             sub.add_argument("--write-project", required=True)
-        if name in ("resolve", "complete", "replay", "decide", "review-memory"):
+        if name in ("resolve", "complete", "replay", "decide", "keep", "review-memory"):
             sub.add_argument("--expect-revision", required=True)
-        if name in ("decide", "resolve", "history"):
-            sub.add_argument("--topic", required=name == "decide")
+        if name in ("decide", "keep", "resolve", "history"):
+            sub.add_argument("--topic", required=name in ("decide", "keep"))
+        if name in ("decide", "due", "keep"):
+            # The caller names the day. Atlas never reads the clock to judge a decision.
+            sub.add_argument("--on", required=name != "decide", metavar="YYYY-MM-DD")
+        if name in ("decide", "keep"):
+            sub.add_argument("--look-again", required=name == "keep", metavar="YYYY-MM-DD")
         if name == "review-memory":
             sub.add_argument("--outcome", choices=("accepted", "dismissed"), required=True)
             sub.add_argument("--reason", required=True)
@@ -64,6 +71,8 @@ def parser():
             sub.add_argument("--source", required=True)
             sub.add_argument("--choice", required=True)
             sub.add_argument("--replaces", type=int)
+            sub.add_argument("--reason")
+            sub.add_argument("--would-change")
         if name == "resolve":
             for arg in ("conflict", "winner", "reason"):
                 sub.add_argument("--" + arg, required=True)
@@ -149,7 +158,9 @@ def execute(args):
                     candidates=[c for p in scope.projects for c in memory.candidates(db, p)],
                     reviews=[r for p in scope.projects for r in memory.history(db, p)],
                 )
-            if cmd in ("advance", "resolve", "complete", "decide", "review-memory"):
+            if cmd == "due":
+                return decisions.due(db, scope.projects, args.on)
+            if cmd in ("advance", "resolve", "complete", "decide", "keep", "review-memory"):
                 project = scope.writer(args.write_project)
                 if cmd == "review-memory":
                     return memory.review(
@@ -165,6 +176,14 @@ def execute(args):
                         args.choice,
                         args.expect_revision,
                         replaces=args.replaces,
+                        reason=args.reason,
+                        would_change=args.would_change,
+                        day=args.on,
+                        look_again=args.look_again,
+                    )
+                if cmd == "keep":
+                    return decisions.keep(
+                        db, project, args.topic, args.on, args.look_again, args.expect_revision
                     )
                 if cmd == "advance":
                     return decisions.advance(db, project)

@@ -2,6 +2,7 @@
 
 import json
 import re
+from datetime import date
 
 from .store import digest, fingerprint
 from .vault import read_vault
@@ -13,6 +14,8 @@ STEPS = (
     ("propose", "switchtest", "Forecast switch"),
     ("approve", "b01-decision", "Forecast switch"),
 )
+# Most urgent first. The first three leave no current choice to rely on.
+CAUSES = ("missing_source", "conflict", "evidence_changed", "date_arrived")
 
 
 def record(db, project, topic, action, data):
@@ -38,10 +41,14 @@ def history(db, project, topic=TOPIC):
         raise ValueError("Use a lowercase topic slug")
 
     rows = db.execute(
-        "SELECT seq,action,payload FROM events WHERE project=? AND topic=? AND action IN ('propose','correct','approve','resolve') ORDER BY seq",
+        "SELECT seq,action,payload FROM events WHERE project=? AND topic=? AND action IN ('propose','correct','approve','resolve','keep') ORDER BY seq",
         (project, topic),
     )
     events = [dict(seq=r[0], action=r[1], **json.loads(r[2])) for r in rows]
+    # Keeping a decision changes nothing that was decided, so it stays out of
+    # the revision that reviews and finished tasks depend on.
+    kept = [e for e in events if e["action"] == "keep"]
+    events = [e for e in events if e["action"] != "keep"]
     approvals = [e for e in events if e["action"] == "approve"]
     sources = dict(db.execute("SELECT id,digest FROM notes WHERE project=?", (project,)))
     choices = {e["source"]: sources.get(e["source"]) for e in approvals}
@@ -88,14 +95,115 @@ def history(db, project, topic=TOPIC):
         choices=choices,
         evidence=evidence,
         events=events,
+        kept=kept,
         revision=digest([events, choices, versions]),
         write_revision=digest(
-            [project, topic, events, sources, {k: generations[k] for k in sources}]
+            [project, topic, events + kept, sources, {k: generations[k] for k in sources}]
         ),
     )
 
 
-def submit(db, project, topic, action, source, choice, expected, *, replaces=None):
+def iso(value):
+    """Accept one spelling of a real date, so dates also sort as text."""
+    try:
+        if date.fromisoformat(value).isoformat() == value:
+            return value
+    except ValueError:
+        pass
+    raise ValueError("Use a real date written as YYYY-MM-DD")
+
+
+def terms(reason=None, would_change=None, day=None, look_again=None):
+    """Validate the optional fields. Leave out missing ones so older records keep their ids."""
+    given = {}
+    for key, text in (("reason", reason), ("would_change", would_change)):
+        if text is not None:
+            given[key] = text.strip()
+            if not 0 < len(given[key]) <= 300:
+                raise ValueError("Give a short reason and a short note of what would change it")
+    for key, value in (("day", day), ("look_again", look_again)):
+        if value is not None:
+            given[key] = iso(value)
+    if look_again is not None and (day is None or look_again <= day):
+        raise ValueError("Give the day of the decision and a later day to look again")
+    return given
+
+
+def standing(state):
+    """Collect the newest terms given for the current choice, or nothing without one."""
+    # A proposal, or an approval of a rival choice, never moves the date.
+    current = (state["current"] or "").casefold()
+    latest = {}
+    for e in sorted(state["events"] + state["kept"], key=lambda e: e["seq"]):
+        if e["action"] not in ("approve", "keep") or e["choice"].casefold() != current:
+            continue
+        latest.update({k: e[k] for k in ("reason", "would_change") if k in e})
+        # The two dates move together, and only forward.
+        if "day" in e and e["day"] >= latest.get("day", ""):
+            look_again = e.get("look_again") or latest.pop("look_again", "")
+            latest["day"] = e["day"]
+            if look_again > e["day"]:
+                latest["look_again"] = look_again
+    return latest
+
+
+def cause(state, day):
+    """Say why a decision needs another look, or None while it stands."""
+    if state["status"] == "missing_source":
+        return "missing_source"
+    if state["status"] in ("conflict", "needs_review"):
+        # A rival approved after an earlier review is also "needs_review",
+        # so check the events before blaming the evidence.
+        settled = [e for e in state["events"] if e["action"] in ("approve", "resolve")]
+        rivals = {e["choice"].casefold() for e in settled if e["action"] == "approve"}
+        disputed = len(rivals) > 1 and settled[-1]["action"] == "approve"
+        return "conflict" if disputed else "evidence_changed"
+    look_again = standing(state).get("look_again")
+    return "date_arrived" if look_again and look_again <= day else None
+
+
+def due(db, projects, day):
+    """List decisions to look at again, most urgent first. This never settles one."""
+    iso(day)
+    found = []
+    for project in projects:
+        for topic in topics(db, project):
+            state = history(db, project, topic)
+            because = cause(state, day)
+            if because:
+                found.append(
+                    dict(
+                        project=project,
+                        topic=topic,
+                        because=because,
+                        current=state["current"],
+                        sources=sorted(state["choices"]),
+                        **standing(state),
+                        write_revision=state["write_revision"],
+                    )
+                )
+    # The longest overdue date leads. Ties keep the project and topic order above.
+    found.sort(key=lambda d: (CAUSES.index(d["because"]), d.get("look_again", "")))
+    return dict(on=day, due=found)
+
+
+def keep(db, project, topic, day, look_again, expected):
+    """Call within a write transaction. Answer "still true" and set the next date."""
+    state = history(db, project, topic)
+    if state["write_revision"] != expected:
+        raise ValueError("Stale decision. Inspect history again.")
+    if state["status"] != "confirmed":
+        raise ValueError("Only a confirmed decision can be kept. Settle its review first.")
+    data = terms(day=day, look_again=look_again)
+    if day < standing(state).get("day", day):
+        raise ValueError("Keep a decision on or after the day it was last confirmed")
+    # The expected revision makes each event unique, even when a date is reused.
+    data.update(source=state["source"], choice=state["current"], expected=expected)
+    record(db, project, topic, "keep", data)
+    return history(db, project, topic)
+
+
+def submit(db, project, topic, action, source, choice, expected, *, replaces=None, **optional):
     """Call within a write transaction. Corrections are pending until explicitly approved."""
     state = history(db, project, topic)
     if state["write_revision"] != expected:
@@ -117,6 +225,11 @@ def submit(db, project, topic, action, source, choice, expected, *, replaces=Non
     if not row:
         raise ValueError("Evidence must belong to the write project")
     data = dict(source=source, source_revision=row[0], generation=row[1], choice=choice.strip())
+    given = terms(**optional)
+    again = action == "approve" and data["choice"].casefold() == (state["current"] or "").casefold()
+    if again and "day" in given and given["day"] < standing(state).get("day", ""):
+        raise ValueError("Approve it on or after the day it was last confirmed")
+    data.update(given)
     if replaces is not None:
         data["replaces"] = replaces
     record(db, project, topic, action, data)

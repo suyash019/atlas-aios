@@ -63,7 +63,11 @@ def parse(text, key, project):
         or fields["kind"] not in KINDS + ("hub", "note")
     ):
         raise ValueError(f"Invalid metadata: {key}")
-    date.fromisoformat(fields["date"])
+    try:
+        date.fromisoformat(fields["date"])
+    except ValueError:
+        # Every project is read, so never quote a note in an error.
+        raise ValueError(f"Invalid date: {key}") from None
     title, _, prose = body.partition("\n")
     if not title.strip() or "[[" in title or not fields["alias"].strip():
         raise ValueError(f"Invalid title or alias: {key}")
@@ -99,7 +103,7 @@ def read_vault(folder=None):
         for name in (key, record.alias, record.note.title):
             owner = aliases.setdefault(name.casefold(), key)
             if owner != key:
-                raise ValueError(f"Ambiguous alias: {name}")
+                raise ValueError(f"Ambiguous alias: {owner} and {key}")
     graph = {k: set() for k in records}
     broken = []
     for key, record in records.items():

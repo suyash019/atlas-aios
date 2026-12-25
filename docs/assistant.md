@@ -93,6 +93,59 @@ with the relevant project, `--topic exposure`, conflict ID, review `revision`,
 winning source and a reason. Review and submission revisions serve different
 purposes. A changed approved source requires review even after a restart.
 
+## Look at a decision again
+
+An approval can also record why the choice was made, what would change it and
+a date to look at it again. All three are optional. This example holds a
+threshold in the fictional Vision lab until June.
+
+```sh
+vision() { command=$1; shift; atlas_cli "$command" "$sample" --project "Vision lab" "$@"; }
+version=$(vision history --topic threshold --json | python3 -c 'import json,sys; print(json.load(sys.stdin)["decisions"][0]["write_revision"])')
+vision decide --write-project "Vision lab" --topic threshold --expect-revision "$version" \
+  --action approve --source v05-decision --choice "Hold the threshold fixed" \
+  --reason "Reviewers cannot absorb more checks." \
+  --would-change "Review capacity has been measured." \
+  --on 2025-04-21 --look-again 2025-06-02
+vision due --on 2025-06-01
+vision due --on 2025-06-02 --json > "$lab/due.json"
+cat "$lab/due.json"
+```
+
+The first list is empty. The second returns the decision with its reason and
+`because` set to `date_arrived`. Atlas never reads the clock for this. `--on`
+names the day, and the date to look again must be later than the day of the
+decision. For today, use `--on "$(date +%F)"`.
+
+If the choice is still true, keep it and set the next date. The command needs
+the `write_revision` from the list you read.
+
+```sh
+version=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["due"][0]["write_revision"])' < "$lab/due.json")
+vision keep --write-project "Vision lab" --topic threshold --expect-revision "$version" \
+  --on 2025-06-02 --look-again 2025-09-01
+vision due --on 2025-06-02
+```
+
+The list is empty again. The answer appears under `kept` in the history and
+the approval stays as it was. `keep` also gives a first date to a decision
+recorded without one. It cannot approve a proposal or settle a review.
+
+The list shows one cause for each decision, in this order.
+
+| Cause | Meaning | What to do |
+| --- | --- | --- |
+| `missing_source` | An approved note is gone. Nothing can be settled without it. | Restore the note, run `sync`, then `resolve`. |
+| `conflict` | Approved choices disagree. | Choose one with `resolve`. |
+| `evidence_changed` | An approved note was edited, or removed and restored. | Read it, then `resolve`. |
+| `date_arrived` | The choice still stands and its date has come. The longest overdue is first. | `keep` it, or approve a different choice and `resolve` the conflict. |
+
+The first three come first because Atlas has no current choice to offer until
+they are settled. A date can be reached at the same time and is listed once
+the review is done. Run `sync` after editing a note. Only the selected
+projects are listed. A proposal can carry the same fields for whoever reviews
+it, but its date does not count. The approval needs its own.
+
 ## Watch a disposable workspace
 
 [Review a set of fictional meetings](memory-review.md) to see how duplicates,
