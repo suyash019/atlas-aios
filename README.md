@@ -2,9 +2,9 @@
 
 **A Thinking and Learning Assistant for Suyash**
 
-Atlas is my **thinking partner and voice assistant**. It’s a personal AI operating system that connects my Obsidian notes, decisions and tasks so I can talk through an idea, challenge an assumption and pick up where I left off.
+Atlas is the **thinking partner and voice assistant** I built for myself. It’s a personal AI operating system that connects my Obsidian notes, decisions and tasks so I can talk through an idea, challenge an assumption and pick up where I left off.
 
-I’m sharing a demo with synthetic notes and projects so you can explore how Atlas works. I run my own version of Atlas from a separate private repository because my Obsidian vault includes personal writing and notes on proprietary projects.
+I’m sharing a demo with synthetic notes and projects so you can explore how Atlas works. My own Atlas began as a private Mac app and now works inside Claude Code and Codex. It looks up what I said and decided before. It stays private because my Obsidian vault includes personal writing and notes on proprietary projects.
 
 **[Try Atlas in your browser](https://suyash019.github.io/atlas-aios/)** · [Test the forecast](https://suyash019.github.io/atlas-aios/#forecast) · [How it works](#how-atlas-works)
 
@@ -50,11 +50,11 @@ Both maps show the same 80 notes and 8 skills. Drag to rotate, scroll or pinch t
 
 ## How Atlas works
 
-The diagram shows the personal installation. The repository includes the interface, synthetic workspace, local launcher and tests. Live assistant integrations and personal data stay separate.
+The diagram shows my original app. The repository includes the interface, synthetic workspace, local launcher and tests. Live assistant integrations and personal data stay separate.
 
 ![How Atlas selects project context, routes requests and returns answers with sources](docs/architecture.svg)
 
-| Capability | Personal installation | Included here |
+| Capability | My original app | Included here |
 | --- | --- | --- |
 | Project memory | Obsidian notes, decisions, tasks and an index for text and semantic search | [Linked records](app/workspace.mjs), source navigation and tab-local task state |
 | Knowledge maps | Interactive 3D views of notes and skills | [Canvas renderer](app/sky.mjs) with stable positions, rotation, zoom and reduced motion |
@@ -63,6 +63,8 @@ The diagram shows the personal installation. The repository includes the interfa
 | Skills and automation | Reusable procedures and recurring checks | Eight inspectable skills and fictional activity charts |
 
 [Read the engineering notes](docs/design.md) for the retrieval and routing decisions, map geometry, audio timing and isolation tests.
+
+The [Python workspace](docs/workspace.md) answers questions from the same fictional notes and cites them. It also brings a decision back when its date arrives or the evidence behind it changes.
 
 [Run from source](#run-from-source) · [Original guided walkthrough and captions](https://github.com/suyash019/atlas-aios/releases/tag/demo-v1)
 
