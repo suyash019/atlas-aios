@@ -8,6 +8,8 @@ I’m sharing a demo with synthetic notes and projects so you can explore how At
 
 **[Try Atlas in your browser](https://suyash019.github.io/atlas-aios/)** · [Test the forecast](https://suyash019.github.io/atlas-aios/#forecast) · [How it works](#how-atlas-works)
 
+**On this page:** [Try it yourself](#try-it-yourself) · [How Atlas works](#how-atlas-works) · [Privacy](#privacy) · [Run from source](#run-from-source) · [Verification](#verification)
+
 https://github.com/user-attachments/assets/f0c9c636-d5d1-4f36-b34f-7867f8ddef25
 
 **Morning with Atlas** · 1:21 · [English captions](docs/morning-with-atlas.vtt) · [Build a voice assistant](#building-a-voice-assistant-like-atlas)
